@@ -21,6 +21,15 @@ module.exports = appInfo => {
   // add your user config here
   const userConfig = {
     // myAppName: 'egg',
+
+    // nunjucks模板引擎
+    view: {
+      defaultViewEngine: 'nunjucks',
+      mapping: {
+        '.html': 'nunjucks',
+        '.nj': 'nunjucks',
+      },
+    },
   };
 
   return {
