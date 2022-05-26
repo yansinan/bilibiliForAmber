@@ -1,0 +1,16 @@
+.config/*
+.npm/*
+.npm**
+.local
+
+# *.vscode
+package-lock.json
+
+# nodejs
+init/logs/
+init/*.log
+**/node_modules/
+init/.github/
+init/run/
+init/.DS_Store
+init/*.swp
