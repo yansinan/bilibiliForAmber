@@ -1,0 +1,29 @@
+        {{ player.src }}
+        <div class="row">
+            <video id="videoElement" class="centeredVideo" controls autoplay width="1024" height="576">Your browser is too old which doesn't support HTML5 video.</video>
+        </div>
+        <div class="row">
+            <!--<button onclick="flv_load()">加载</button>-->
+            <button onclick="flv_start()">开始</button>
+            <button onclick="flv_pause()">暂停</button>
+            <button onclick="flv_destroy()">停止</button>
+            <input style="width:100px" type="text" name="seekpoint" />
+            <button onclick="flv_seekto()">跳转</button>
+        </div>
+        <!-- flv播放器 -->
+        <script type="text/javascript" src='/public/js/flv.min.js'></script>
+        <script>
+            if (flvjs.isSupported()) {
+                var videoElement = document.getElementById('videoElement');
+                var flvPlayer = flvjs.createPlayer({
+                    type: 'flv',
+                    url: '{{ player.src }}',
+                    isLive:true,
+                    // cors:true,
+
+                });
+                flvPlayer.attachMediaElement(videoElement);
+                flvPlayer.load();
+                flvPlayer.play();
+            }
+        </script>

@@ -5,5 +5,9 @@
  */
 module.exports = app => {
   const { router, controller } = app;
-  router.get('/', controller.home.index);
+  router.get('/video/:bvid', controller.page.video);
+
+  router.get('/api/proxy', controller.api.proxy);//代理访问
+  router.get('/api/video/:bvid', controller.api.video);//播放视频
+  router.get('/api/add/:bvid', controller.api.proxy);//添加视频或专辑？
 };
