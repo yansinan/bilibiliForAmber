@@ -4,6 +4,7 @@ const Controller = require('egg').Controller;
 
 class HomeController extends Controller {
   async proxy(){
+    const {ctx}=this;
     // let proxyUrl="https://www.bilibili.com/video/BV1rh411Z7HR?spm_id_from=333.337.search-card.all.click";
     const {
       url: proxyUrl,
@@ -29,8 +30,10 @@ class HomeController extends Controller {
       })
     });
     // 获取的html信息
-    let resHTML=res.res.data.toString();
-    ctx.body = resHTML;
+    // let resHTML=res.res.data.toString();
+    this.ctx.set(res.headers);
+    // ctx.headers=res.headers;
+    ctx.body = res.data;
 
   }
 //   async test() {
@@ -69,11 +72,13 @@ class HomeController extends Controller {
     const {ctx}=this;
     let {bvid}=ctx.params;
     if(!bvid)debugger;  //如果没有vbid处理
+    const {p}=ctx.query;
+    if(!p)p=0;  //选段信息;
     // 获取视频信息
     let objVideo=await this.service.bilibili.video(bvid);
 
     // 根据视频信息，获取播放地址
-    let resJson=await this.service.bilibili.play(objVideo);
+    let resJson=await this.service.bilibili.play(objVideo,p);
 
     // 使用数据
     let resData=resJson.data && resJson.data.data ? resJson.data.data : false;
@@ -118,15 +123,7 @@ class HomeController extends Controller {
     // ctx.body = fs.createReadStream(path.join(path.resolve(), 'download/1647947629838.mp4')).pipe(passThrough());
   }
 
-    //添加视频：传入bvid？或者链接？获取专辑？
-    async add(){
-        const {ctx}=this;
-        let {bvid}=ctx.params;
-        if(!bvid)debugger;  //如果没有vbid处理
-        // 获取视频信息
-        let objVideo=await this.service.bilibili.video(bvid);
-        debugger;
-    }
+
 }
 
 module.exports = HomeController;

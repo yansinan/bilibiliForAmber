@@ -1,0 +1,57 @@
+                <div class="input-group mb-3">
+                    <input id="inputSearch" type="text" class="form-control" onchange="eInputSearchChange(event)" placeholder="Recipient's username" aria-label="Recipient's username" aria-describedby="basic-addon2">
+                    <span id="bnSearch" onclick="eInputSearchChange()" class="input-group-text">@bilibili.com</span>
+                </div>
+                <script>
+                    {# 正则检查链接正确性 #}
+                    function checkVideoLink(str){
+                        try{
+                            let url=new URL(str);
+                            let reg=/bilibili.com$/gi;
+                            let isBilibili=reg.test(url.hostname);
+                            if(isBilibili){
+                                {# let search=url.search; #}
+                                let pathname=url.pathname;
+                                {# let regBVID=/(?:\/video\/){1}(?=[A-Za-z0-9]+$)/i #}
+                                {# let res=regBVID.exec(pathname); #}
+                                let listPath=pathname.split("/video/");
+                                if(listPath.length<2){
+                                    throw new Error("路径中没有/video/")
+                                }
+                                if(listPath[1]==""){
+                                    throw new Error("/video/之后后没有路径")
+                                }
+                                listPath=listPath[listPath.length-1].split("/")
+                                let bvid=listPath[0]
+                                return bvid;
+                            }else throw new Error("不是b站")
+
+                        }catch(e){
+                            {# 不是url #}
+                            debugger;
+                            if(e.message="Failed to construct 'URL': Invalid URL")e.message="不是网站链接";
+                            return false;
+                        }
+                    }
+                    let $inputSearch=window.inputSearch;
+                    function eInputSearchChange(e){
+                        let str=$inputSearch.value;
+                        let bvid=checkVideoLink(str);
+                        if(!bvid)debugger;
+                        {# 提交服务器 #}
+                        {# `/api/add/${bvid}` #}
+                        fetch(new Request(`/video/list/${bvid}`)).then(response => {
+                            return response.text();
+                        }).then(res => {
+                            // 在这个then里面我们能拿到最终的数据
+                            let objData=JSON.parse(res);
+                            if(objData.status==200){
+                                console.log("res::",objData);
+                                let $listVideos=window.listVideos;
+                                let domToAppend=document.createRange().createContextualFragment(objData.dom);
+                                $listVideos.repalceChild(domToAppend);
+
+                            }
+                        })
+                    }
+                </script>

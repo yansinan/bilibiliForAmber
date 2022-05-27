@@ -7,13 +7,23 @@ class HomeController extends Controller {
   async video() {
     const { ctx } = this;
     const {bvid}=ctx.params;
+    const {p}=ctx.query;
     if(!bvid)debugger;  //如果没有vbid处理
     // 页面数据
     let pageData={
       player:{
-        src:"/api/video/"+bvid,
+        src:"/api/video/"+bvid+"?p="+p,
       }
     }
+    // 获取视频信息
+    pageData.objVideo=await this.service.bilibili.video(bvid);
+    // debugger;
+    // objVideo.listData.pages[]={
+    //     part:标题
+    //     first_frame:截图
+    //     cid:
+    //     page:1
+    // }
     // 模板路径  //process.cwd() + 
     //console.log(process.cwd());///home/node/init
     // 渲染
@@ -35,9 +45,10 @@ class HomeController extends Controller {
 
     // ctx.body = playInfo;
   }
+
   // 输入管理
   async manage(){
-    
+
   }
 }
 

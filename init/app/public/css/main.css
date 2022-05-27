@@ -5,3 +5,17 @@ body{
 .player .centeredVideo{
     width:100%;
 }
+
+#listVideos .list{
+    /* display:grid; */
+    /* grid-template-columns:1fr; */
+    /* grid-template-rows: 1fr 1fr 1fr; */
+    /* # 三列，并三等分，用fr做单位，不会产生横向的滚动条 */
+    /* grid-auto-rows:0px; */
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+#listVideos .list .item{
+    margin-bottom: 1rem;
+}

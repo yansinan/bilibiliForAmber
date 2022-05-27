@@ -1,0 +1,20 @@
+<ul class="list">
+    {%for video in objVideo.listData.pages%}
+    <li class="item" onclick="eClickVideo('/video/{{objVideo.ids.bvid}}?p={{loop.index}}')">
+        <div class="card" style="width: 18rem;">
+            {% if video.first_frame %}
+            <img src="/api/proxy?url={{video.first_frame}}" class="card-img-top" alt="...">
+            {% endif %}
+            <div class="card-body">
+                <p class="card-text">{{video.page}} {{video.part}}</p>
+            </div>
+        </div>
+    </li>
+    {%endfor%}
+</ul>
+<script>
+function eClickVideo(href){
+    {# 播放器跳转 #}
+    window.location=href;
+}
+</script>
