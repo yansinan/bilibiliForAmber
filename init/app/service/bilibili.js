@@ -51,22 +51,23 @@ class UserService extends Service {
     }
 
     // 播放视频
-    async play(objVideo,page=0){
+    async play(objVideo,page=0,quality=64){
         const ctx = this.ctx;
 
         // const url = objVideo.videoType === 'video' ? 'https://api.bilibili.com/x/player/playurl' : 'https://api.bilibili.com/pgc/player/web/playurl'
         const apiURL='https://api.bilibili.com/x/player/playurl';
-        const quality="64";//64,32,16
+        // const quality="64";//64,32,16
         // apiURL:`${encodeURIComponent(apiURL)}`,
         // 根据选段播放;
         let cid=objVideo.ids.cid
         if(page>=1 && objVideo.listData && objVideo.listData.pages && objVideo.listData.pages[page-1].cid){
             cid=objVideo.listData.pages[page-1].cid;
-            console.log("播放选片：",page,"\n",objVideo.ids.cid,"=>",cid);
+            console.log("[service.bilibili.play]播放选片：",page,"\n",objVideo.ids.cid,"=>",cid);
         }
         let params=`avid=${objVideo.ids.aid}&cid=${cid}&otype=json&qn=${quality}&fnval=0`;//encodeURIComponent(`avid=${objVideo.ids.aid}&cid=${objVideo.ids.cid}&otype=json&qn=${quality}&fnval=0`)
 
         let urlBilibili=`${apiURL}?${params}`;
+        console.log("[service.bilibili.play]请求流地址：",urlBilibili);
         let resJson={
             status:false,
             data:false,

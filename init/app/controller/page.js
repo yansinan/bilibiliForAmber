@@ -12,11 +12,12 @@ class HomeController extends Controller {
     // 页面数据
     let pageData={
       player:{
-        src:"/api/video/"+bvid+"?p="+p,
+        src:"/api/video/"+bvid+"?p="+p+"&qn=16",
       }
     }
     // 获取视频信息
     pageData.objVideo=await this.service.bilibili.video(bvid);
+    pageData.player.first_frame=""+pageData.objVideo.curData.cover;
     // debugger;
     // objVideo.listData.pages[]={
     //     part:标题
