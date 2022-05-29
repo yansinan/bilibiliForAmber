@@ -46,11 +46,6 @@ class HomeController extends Controller {
 
     // ctx.body = playInfo;
   }
-
-  // 输入管理
-  async manage(){
-
-  }
 }
 
 module.exports = HomeController;

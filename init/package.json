@@ -9,7 +9,11 @@
   "dependencies": {
     "egg": "^2.15.1",
     "egg-scripts": "^2.11.0",
-    "egg-view-nunjucks": "^2.3.0"
+    "egg-view-nunjucks": "^2.3.0",
+    "ws": "^8.7.0",
+    "moment": "^2.29.1",
+    "shortid": "^2.2.16"
+
   },
   "devDependencies": {
     "autod": "^3.0.1",

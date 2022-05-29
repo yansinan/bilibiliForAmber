@@ -1,3 +1,6 @@
 [submodule "docker/node"]
 	path = docker/node
 	url = git@github.com:yansinan/node.alpine.docker.git
+[submodule "docker/frpc"]
+	path = docker/frpc
+	url = git@github.com:yansinan/frpc.docker.git
