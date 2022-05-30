@@ -1,5 +1,6 @@
 import {WebSocketKeepAlive,WSMsg} from './websocket.js';
 export {WSMsg}
+// CLIENT_CREATE    有其他客户端接入
 export class WSKeepAliveClient extends EventTarget{
     
     static dictClients={};
@@ -60,6 +61,7 @@ export class WSKeepAliveClient extends EventTarget{
             //     }
             // }
             // if(ws.readyState==1)ws.send(JSON.stringify(dataFetchAll));
+            // 初次链接先同步所有客户端状态
             const jsonFetchAll=WSMsg.jsonToAll(self.id,{
                     command:"updateStatus",
             })
@@ -86,6 +88,7 @@ export class WSKeepAliveClient extends EventTarget{
                 debugger
             }else{
                 // console.log("ws msg:",data);
+                // 所有事件类的消息，自动按data.event触发;
                 self.dispatchEvent(new CustomEvent(data.event || "UPDATE_STATUS",{detail:data}));
                 // 分发到对应的camera实例
                 data.id && self.dictClients[data.id] && self.dictClients[data.id].dispatchEvent(new CustomEvent("SERVER_MESSAGE",{detail:data}));

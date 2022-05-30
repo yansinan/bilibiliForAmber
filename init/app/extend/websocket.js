@@ -42,6 +42,20 @@ const moment = require("moment");
       }
       return data;
     }
+
+    // 任意输入转字符串，为发送txt数据用
+    function getString(data){
+      if(typeof(data)=='string')return data;      
+      else {
+        try{
+          let json=JSON.stringify(data);
+          return json;
+        }catch(e){
+          debugger
+          throw new Error("不是string，也不能转json")
+        }
+      }
+    }
 class WSClientWrapper{
   static app=null;
   static wss=null;
@@ -173,6 +187,33 @@ class WSClientWrapper{
       })
       return {dataSent:data,listClientsSent};
     }
+    // 发送给当前客户端
+    send(data){
+      try{
+        if(this.ws)this.ws && this.ws.send(getString(data));
+        else {
+          throw new Error(`[websocket.send]自身客户端未找到`);
+        }
+      }catch(e){
+        debugger
+        throw new Error(`[websocket.send]ws存在，但发送失败`);
+      }      
+    }
+    // 发送给指定的用户
+    sendTo(id,data){
+      let wss=WSClientWrapper.wss;
+      let wsTarget=[...wss.clients].find(v=>(v.id==id));
+
+      try{
+        if(wsTarget)wsTarget.send(getString(data), { binary: false ,fin:true});
+        else {
+          throw new Error(`[websocket.sendTo]指定客户端${id}未找到`);
+        }
+      }catch(e){
+        debugger
+        throw new Error(`[websocket.sendTo]ws${id}存在，但发送失败`);
+      }
+    }
     // 客户端关闭，广播
     eClientClose(code,reason){
       const {wss,app,ws}=this;
@@ -217,6 +258,7 @@ class WSClientWrapper{
           this.eBinaryMessage(message,isBinary);
         }else{
           message.isBinary=isBinary;
+        // TODO要考虑也可能只是字符串非Json
           this.eTextMessage(message,isBinary);
         }
       }catch(e){
@@ -225,13 +267,36 @@ class WSClientWrapper{
       }
     }
     // 消息处理：分为eBinaryMessage  eTextMessage
-    eTextMessage(message,isBinary){
+    eBinaryMessage(eBinaryMessage,isBinary){
       const ws=this.ws;
-
+      
     }
-    eTextMessage(eBinaryMessage,isBinary){
+    eTextMessage(inMessage,isBinary){
       const ws=this.ws;
+      const wsWrapper=this;
 
+      // TODO要考虑也可能只是字符串非Json
+      // 调整数据,message is Buff
+      try{
+        let message=JSON.parse(inMessage);
+        message.data=message.data || {};
+        return {
+          ws,wsWrapper,message
+        }
+
+      }catch(e){
+        debugger;
+        throw new Error("message非JSON，解析失败");
+        return {ws,wsWrapper,message:false};
+      }
+    }
+
+    // 服务器根据指令查找命令函数
+    checkCommand(inMsg){
+      if(inMsg.type=="command" && inMsg.data.command){
+        if(typeof(this[inMsg.data.command]) ===  'function')return {fun:this[inMsg.data.command],params:inMsg.data.params}
+      }
+      return false;
     }
 }
 // WSWebsiteClient
@@ -260,21 +325,15 @@ class WSWebsiteClient extends WSClientWrapper{
     }
   }
   // 消息处理：分为eBinaryMessage  eTextMessage
-  eTextMessage(message,isBinary){
-    super.eTextMessage(message,isBinary);
-    const ws=this.ws;
-    const wsWrapper=this;
+  // eTextMessage(inMessage,isBinary){
+  //   const {ws,wsWrapper,message}=super.eTextMessage(inMessage,isBinary);
 
-    if(ws.wrapper.role=="camera" || ws.wrapper.role=="video"){
-      // 调整数据,message is Buff
-      let inData=JSON.parse(message);
-      inData.data=inData.data || {};
-      if(inData.urlImgLatest)inData.data.urlImgLatest="/static/mjpeg?url="+inData.urlImgLatest;
-      else inData.data.urlImgLatest="/static/upload/images/" + wsWrapper.id + "/imgLatest.jpg"
-      let {dataSent,listClientsSent}=wsWrapper.broadcastTo("*",inData);
-      console.log(`[SERVER] Received from ${ws.wrapper.role}:${dataSent},to Views:[${listClientsSent.map(v=>(v.id)).join(",")}]`)
-    }
-  }
+  //   if(ws.wrapper.role=="camera" || ws.wrapper.role=="video"){
+  //     let {dataSent,listClientsSent}=wsWrapper.broadcastTo("*",message);
+  //     console.log(`[SERVER] Received from ${ws.wrapper.role}:${dataSent},to Views:[${listClientsSent.map(v=>(v.id)).join(",")}]`)
+  //   }
+  //   return {ws,wsWrapper,message};
+  // }
 }
 // 兼容wsCamera，未确认修改，这里仅作备份
 class WSDeviceWrapper extends WSClientWrapper{
