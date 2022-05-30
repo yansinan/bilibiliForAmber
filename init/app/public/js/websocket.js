@@ -1,3 +1,11 @@
+/*
+ * @Author: dr 
+ * @Date: 2022-05-30 07:46:57 
+ * @Last Modified by: dr
+ * @Last Modified time: 2022-05-30 07:49:05
+ */
+import {WSMsg} from './WSMsg.js';
+export {WSMsg};
 //export function initWebSocket(inURL){
 //    const url=inURL;
 //    let ws=new WebSocket(url+"?role=view&id="+(new Date().getTime()));
@@ -38,6 +46,8 @@
 //    });    
 //    return ws;
 //}
+
+
 export class WebSocketKeepAlive extends EventTarget{
     ws=false;
     timerRetry=false;
@@ -157,3 +167,6 @@ export class WebSocketKeepAlive extends EventTarget{
 //    }
 //}
 //
+
+
+// modules.exports={WebSocketKeepAlive,WSMsg}

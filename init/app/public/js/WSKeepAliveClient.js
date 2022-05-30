@@ -1,8 +1,5 @@
-import {WebSocketKeepAlive} from './websocket.js';
-
-
-const MY_ROLE="parent";
-const MY_ID="dr";
+import {WebSocketKeepAlive,WSMsg} from './websocket.js';
+export {WSMsg}
 export class WSKeepAliveClient extends EventTarget{
     
     static dictClients={};
@@ -46,23 +43,27 @@ export class WSKeepAliveClient extends EventTarget{
         const self=WSKeepAliveClient;
         self.#wsDispatcher=new WebSocketKeepAlive(url,role,id);
         self.addEventListener("WEBSOCKET_CONNECTED",(e)=>{
-            const dataFetchAll={
-                id:self.id,
-                type:"command",
-                target:"*",
-                time:Date.now(),
-                data:{
-                    command:"updateStatus",
-                    params:"",
-                    msg:"",
-                }
-            }
             //0 (WebSocket.CONNECTING)正在链接中
             //1 (WebSocket.OPEN)已经链接并且可以通讯
             //2 (WebSocket.CLOSING)        连接正在关闭
             //3 (WebSocket.CLOSED)        连接已关闭或者没有链接成功
             const ws=self.ws;
-            if(ws.readyState==1)ws.send(JSON.stringify(dataFetchAll));
+            // const dataFetchAll={
+            //     id:self.id,
+            //     type:"command",
+            //     target:"*",
+            //     time:Date.now(),
+            //     data:{
+            //         command:"updateStatus",
+            //         params:"",
+            //         msg:"",
+            //     }
+            // }
+            // if(ws.readyState==1)ws.send(JSON.stringify(dataFetchAll));
+            const jsonFetchAll=WSMsg.jsonToAll(self.id,{
+                    command:"updateStatus",
+            })
+            if(ws.readyState==1)ws.send(jsonFetchAll);
             else self.dispatchEvent(new CustomEvent("WEBSOCKET_DISCONNECT",{detail:ws}));
         })
         self.addEventListener("UPDATE_STATUS",(e)=>{
@@ -233,3 +234,4 @@ export class WSKeepAliveClient extends EventTarget{
     //     this.send(data);
     // }
 }
+

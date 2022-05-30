@@ -1,5 +1,5 @@
 //<script type="module">
-import {WSKeepAliveClient} from './WSKeepAliveClient.js';
+import {WSKeepAliveClient,WSMsg} from './WSKeepAliveClient.js';
 //window.dictCameras=Camera.dictCameras;
 WSKeepAliveClient.initWebsocket(`ws://${window.location.host}`,"parent","dr");
 
