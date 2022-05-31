@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:53:48 
  * @Last Modified by: dr
- * @Last Modified time: 2022-05-31 03:31:00
+ * @Last Modified time: 2022-05-31 05:32:22
  */
 
 class ObjMedia{
@@ -10,16 +10,22 @@ class ObjMedia{
     title="";
     poster="";
     idx=1;
+    poster="";
     constructor(inData){
         let data=inData.curData || inData.listData || inData.data || inData;
         if(data){
-            this.poster=data.cover || data.pic || data.first_frame;
+            this.poster=data.cover || data.pic || data.first_frame || data.poster;
+            if(this.poster){
+                let urlPic=this.poster.split("?url=")[1];
+                if(!urlPic)this.poster=`/api/proxy?url=${this.poster}`;
+            }
             this.title=data.title || data.part;
             this.page=data.page || data.idx || 1;
             this.src=data.src;
 
         }
     }
+    // get poster(){return this.#poster && this.#poster!=""?`/proxy/?url=${this.#poster}`:""}
 }
 class ObjCollection extends ObjMedia{
     list=[]
@@ -32,7 +38,7 @@ class ObjCollection extends ObjMedia{
         
         // 补全src
         if(!this.src)this.src=this.getSrc(1);
-        let list=(inData.listData && inData.listData.pages?(inData.listData.pages):false) || inData.pages;
+        let list=(inData.listData && inData.listData.pages?(inData.listData.pages):false) || inData.pages || inData.list;
 
         if(list){
             this.list=list.map((v,idx,arr)=>{
