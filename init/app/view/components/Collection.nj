@@ -1,0 +1,17 @@
+{% from "./CardVideo.nj" import CardVideo %}
+{% from "./ListVideos.nj" import ListVideos %}
+
+
+
+
+{% macro Collection(collection,objVideo,class="") %}
+    <div class="collection" style="">
+    {{CardVideo(collection,"cover")}}
+    {{ListVideos(objVideo,"cover")}}
+    </div>
+{% endmacro %}
+
+<div class="collection" style="">
+{{CardVideo(collection,"cover")}}
+{{ListVideos(objVideo,"cover")}}
+</div>

@@ -1,0 +1,17 @@
+{% from "./CardVideo.nj" import CardVideo %}
+
+{% macro ListVideos(objVideo,class="") %}
+    <ul class="list videos {{class}}">
+        {%for video in objVideo.listData.pages%}
+        <li class="item" onclick="eClickVideo('/video/{{objVideo.ids.bvid}}?p={{loop.index}}')">
+            {{CardVideo(video)}}
+        </li>
+        {%endfor%}
+    </ul>
+    <script>
+    function eClickVideo(href){
+        {# 播放器跳转 #}
+        window.location=href;
+    }
+    </script>
+{% endmacro %}

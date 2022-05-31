@@ -17,24 +17,30 @@
         {# flvplayer #}
         {# <script type="text/javascript" src='/public/js/flvplayer.js'></script> #}
         {# <script type="text/javascript" src='/public/js/flvplayer-control.js'></script> #}
-
+        
+        {# {% from "./components/CardVideo.nj" import CardVideo %} #}
         <title>Amber的B站</title>
     </head>
     <body>
         <div class="container-fluid main">
             {# 计时器 #}
             <div class="row timer">  
-                计时器           
+                计时器
             </div>
-
+            {# 搜索 #}
+            <div class="row search">
+                {% include "./search.nj" %}
+                {# 搜索结果的：专辑列表 #}
+                <div id="$serachResult" class="listCollection"></div>
+            </div>
+            
             {# 播放器 #}
             {# <div class="row player"> #}
             {# {% include "./player.nj" %} #}
             {# </div> #}
             
-            {# 专辑列表 #}
-            <div id="listVideos" class="row listCollection">
-            {% include "./listVideos.nj" %}
+            <div class="row favorites">  
+            {% include "./favorites.nj" %}
             </div>
         </div>
         <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRight" aria-labelledby="offcanvasRightLabel">

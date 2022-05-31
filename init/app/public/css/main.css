@@ -6,6 +6,47 @@ body{
     width:100%;
 }
 
+/* 收藏夹 */
+.favorites{
+    display: flex;
+    flex-wrap: wrap;
+}
+.favorites .collection{
+    flex: 0;
+}
+/* 专辑 */
+.collection{
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+}
+.collection .card{
+    width: 18rem;
+}
+
+.collection .cover{
+    display: flex;
+    flex: 0 0 auto;
+}
+.collection .list.videos{
+    display:flex;
+    flex-wrap: nowrap;
+    overflow-x:scroll;
+    overflow-y:visible;
+}
+.collection .list.videos.cover{
+    flex: auto;
+    transition-property: max-width;
+    transition-duration: .4s;
+    max-width:0px;
+    overflow-x:hidden;
+}
+.collection .list.videos.cover.show{
+    max-width:100vw;
+    overflow-x:scroll;
+}
+
+/* 视频列表 */
 #listVideos .list{
     /* display:grid; */
     /* grid-template-columns:1fr; */

@@ -52,8 +52,6 @@ class UserService extends Service {
 
     // 播放视频
     async play(objVideo,page=0,quality=64){
-        const ctx = this.ctx;
-
         // const url = objVideo.videoType === 'video' ? 'https://api.bilibili.com/x/player/playurl' : 'https://api.bilibili.com/pgc/player/web/playurl'
         const apiURL='https://api.bilibili.com/x/player/playurl';
         // const quality="64";//64,32,16
@@ -73,7 +71,7 @@ class UserService extends Service {
             data:false,
         }
         try{
-            let res=await ctx.curl(urlBilibili);
+            let res=await this.app.curl(urlBilibili);
             if(res.status==200){
                 // 获取的html信息
                 resJson.status=res.status;
@@ -116,7 +114,7 @@ class UserService extends Service {
         }    
         console.log('proxy', url)
         try{
-            let res=await ctx.curl(url,{
+            let res=await this.app.curl(url,{
                 headers: Object.assign(headers, {
                     'Accept': ctx.header['accept'],
                     'Accept-Encoding': ctx.header['accept-encoding'],

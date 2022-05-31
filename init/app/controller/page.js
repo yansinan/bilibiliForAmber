@@ -46,6 +46,82 @@ class HomeController extends Controller {
 
     // ctx.body = playInfo;
   }
+
+  // 获取bvid的视频信息及视频列表
+  async listVideos(){
+    const { ctx } = this;
+    const {bvid}=ctx.params;
+    const {p,name,role}=ctx.query;
+    if(!bvid)debugger;  //如果没有vbid处理
+    // 页面数据
+    let pageData={
+      collection:{
+        src:"/video/"+bvid+"?p="+(p || 1)+"&qn=16",
+      }
+    }
+    // 获取视频信息
+    pageData.objVideo=await this.service.bilibili.video(bvid);
+    pageData.collection.first_frame=""+pageData.objVideo.curData.cover;
+    pageData.collection.part=pageData.objVideo.curData.title;
+    // debugger;
+    // objVideo.listData.pages[]={
+    //     part:标题
+    //     first_frame:截图
+    //     cid:
+    //     page:1
+    // }
+    // 模板路径  //process.cwd() + 
+    //console.log(process.cwd());///home/node/init
+
+    // 添加搜索记录
+    let user={
+      id:name || "dr",
+      name:name || "dr",
+      role:role || "parent",
+    }
+    let resHistory=await this.service.history.addHistory(user,pageData);
+
+    // 读取收藏的专辑
+    pageData.favorites=await this.service.favorites.getFavorites("amber");
+
+    // 渲染
+    try {
+        let domListVideos=await ctx.renderView("components/Collection.nj", pageData);
+        ctx.body={
+          status:200,
+          data:pageData.objVideo,
+          dom:domListVideos,
+
+        }
+    } catch (err) {
+      debugger
+      ctx.throw(500,"模板渲染错误");
+    }
+  }
+
+  // 可浏览的收藏夹列表
+  async favorites(){
+    const {name}=ctx.params;
+    name =name || "amber";
+
+    let pageData={
+      favorites:[],
+    }
+    // 读取收藏的专辑
+    pageData.listFavorites=await this.service.favorites.getFavorites("amber");
+    // 渲染
+    try {
+      let dom = await this.ctx.renderView("favorites.nj", pageData);
+        ctx.body={
+          status:200,
+          data:pageData,
+          dom,
+        }
+    } catch (err) {
+      debugger
+      ctx.throw(500,"模板渲染错误");
+    }
+  }
 }
 
 module.exports = HomeController;
