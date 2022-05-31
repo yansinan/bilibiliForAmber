@@ -2,24 +2,73 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:53:48 
  * @Last Modified by: dr
- * @Last Modified time: 2022-05-30 07:11:34
+ * @Last Modified time: 2022-05-31 03:31:00
  */
 
-class ObjView{
+class ObjMedia{
     src="";
     title="";
     poster="";
+    idx=1;
+    constructor(inData){
+        let data=inData.curData || inData.listData || inData.data || inData;
+        if(data){
+            this.poster=data.cover || data.pic || data.first_frame;
+            this.title=data.title || data.part;
+            this.page=data.page || data.idx || 1;
+            this.src=data.src;
+
+        }
+    }
+}
+class ObjCollection extends ObjMedia{
+    list=[]
+    ids={}
+    // inData{curData,ids,listData.pages}
+    constructor(inData){
+        super(inData);
+        // ids
+        this.ids=inData.ids || {};
+        
+        // 补全src
+        if(!this.src)this.src=this.getSrc(1);
+        let list=(inData.listData && inData.listData.pages?(inData.listData.pages):false) || inData.pages;
+
+        if(list){
+            this.list=list.map((v,idx,arr)=>{
+                let video=new ObjVideo(v);
+                if(!video.src || video.src==""){
+                    video.src=this.getSrc(idx+1);
+                }
+                return video;
+            })
+        }
+    }
+    get bvid(){return this.ids.bvid || "no_bvid"}
+    getSrc(p){
+        return "/api/video/"+this.bvid+"?p="+p+"&qn=16"
+    }
+}
+
+class ObjVideo extends ObjMedia{
+    href="";
     link="";
+
     timePlayback=false;
     volume=1;//0-1
     played=false;
     isNow=false;
+    constructor(inData){
+        super(inData);
+
+    }
 
     eChangePlayStatus(e){
         
     }
 
 }
+
 
 class ArrPlaylist extends Array{
     id=false;
@@ -38,6 +87,7 @@ class ArrPlaylist extends Array{
 
     }
     constructor(id){
+        super();
         this.id=id;
         // 检查服务器是否有文件记录
         // pageData.navigation = await this.service.uploadFiles.cacheJSON(`${(process.cwd() + '/app/public')}/cache/objNavigation.json`,{tar:this,fun:ctx.helper.reqJsonData, params:['contentCategory/getList', payload] },true,isUpdateAfter);
@@ -48,7 +98,21 @@ class ArrPlaylist extends Array{
 	get isSingle(){}
 	get isLoop(){}
     get isRandom(){}
-    get json(){return JSON.stringify(this)}
+    get json(){
+        let obj={
+            list:JSON.parse(JSON.stringify(this)),
+
+            id:this.id,
+            name:this.name,
+            // 播放状态相关
+            now:this.naow,
+            isSingle:this.isSingle,
+            isLoop:this.isLoop,
+            isRandom:this.isRandom,
+        }
+        return JSON.stringify(obj)
+    }
 }
 
-module.exports = {ArrPlaylist,ObjView};
+// module.exports = {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection};
+export {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection};

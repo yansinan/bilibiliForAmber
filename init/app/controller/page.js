@@ -2,6 +2,9 @@
 
 const Controller = require('egg').Controller;
 
+// 用于播放列表;
+const {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection} = require("../extend/playlist");
+
 class HomeController extends Controller {
   // 播放页
   async video() {
@@ -16,9 +19,11 @@ class HomeController extends Controller {
       }
     }
     // 获取视频信息
-    pageData.objVideo=await this.service.bilibili.video(bvid);
-    pageData.player.first_frame=""+pageData.objVideo.curData.cover;
-    // debugger;
+    let objVideo=await this.service.bilibili.video(bvid);
+    // pageData.player.first_frame=""+pageData.objVideo.curData.cover;
+
+    pageData.objCollection=new ObjCollection(objVideo);
+
     // objVideo.listData.pages[]={
     //     part:标题
     //     first_frame:截图

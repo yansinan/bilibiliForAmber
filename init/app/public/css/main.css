@@ -46,7 +46,7 @@ body{
     overflow-x:scroll;
 }
 
-/* 视频列表 */
+/* 播放器视频列表 */
 #listVideos .list{
     /* display:grid; */
     /* grid-template-columns:1fr; */
@@ -54,9 +54,14 @@ body{
     /* # 三列，并三等分，用fr做单位，不会产生横向的滚动条 */
     /* grid-auto-rows:0px; */
     display: flex;
-    flex-wrap: wrap;
+    /* flex-wrap: wrap; */
     justify-content: space-between;
 }
 #listVideos .list .item{
     margin-bottom: 1rem;
+}
+
+
+ul{
+    list-style: none;
 }

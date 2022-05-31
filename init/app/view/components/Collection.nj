@@ -4,10 +4,10 @@
 
 
 
-{% macro Collection(collection,objVideo,class="") %}
+{% macro Collection(objCollection,class="") %}
     <div class="collection" style="">
-    {{CardVideo(collection,"cover")}}
-    {{ListVideos(objVideo,"cover")}}
+    {{CardVideo(objCollection,"cover")}}
+    {{ListVideos(objCollection.list,"cover")}}
     </div>
 {% endmacro %}
 

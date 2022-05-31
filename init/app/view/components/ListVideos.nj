@@ -1,9 +1,9 @@
 {% from "./CardVideo.nj" import CardVideo %}
 
-{% macro ListVideos(objVideo,class="") %}
+{% macro ListVideos(listVideos,class="") %}
     <ul class="list videos {{class}}">
-        {%for video in objVideo.listData.pages%}
-        <li class="item" onclick="eClickVideo('/video/{{objVideo.ids.bvid}}?p={{loop.index}}')">
+        {%for video in listVideos%}
+        <li class="item" onclick="eClickVideo(video.src)">
             {{CardVideo(video)}}
         </li>
         {%endfor%}

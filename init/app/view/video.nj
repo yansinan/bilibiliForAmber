@@ -18,6 +18,9 @@
         {# <script type="text/javascript" src='/public/js/flvplayer.js'></script> #}
         {# <script type="text/javascript" src='/public/js/flvplayer-control.js'></script> #}
 
+        {# nunjuck组件 #}
+        {% from "./components/Collection.nj" import Collection %}
+
         <title>Amber的B站</title>
     </head>
     <body>
@@ -35,8 +38,14 @@
             
             {# 专辑列表 #}
             <div id="listVideos" class="row listCollection">
-            {% include "./listVideos.nj" %}
+            {{Collection(objCollection)}}
             </div>
+
+            {# 收藏夹 #}
+            <div class="row favorites">  
+            {% include "./favorites.nj" %}
+            </div>
+
         </div>
         <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRight" aria-labelledby="offcanvasRightLabel">
             <div class="offcanvas-header"></div>
