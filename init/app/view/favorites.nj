@@ -2,6 +2,6 @@
 
 <div class="favorites" style="">
     {%for collection in listFavorites%}
-        {{Collection(collection.collection,collection.objVideo)}}
+        {{Collection(collection.data," collapsable")}}
     {%endfor%}
 </div>

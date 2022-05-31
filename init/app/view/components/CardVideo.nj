@@ -3,7 +3,7 @@
 {% macro CardVideo(video,class="") %}
     <div class="card video {{class}}" style="">
         {% if video.poster %}
-        <img src="/api/proxy?url={{video.poster}}" class="card-img-top" alt="...">
+        <img src="{{video.poster}}" class="card-img-top" alt="...">
         {% endif %}
         <div class="card-body">
             <p class="card-text">{{video.page}} {{video.title}}</p>

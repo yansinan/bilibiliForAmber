@@ -1,5 +1,16 @@
 const Service = require('egg').Service;
 const fs = require('fs')
+
+// 用于播放列表;
+const {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection} = require("../extend/playlist");
+class User{
+    name="";
+    id="";
+    role="";
+    constructor(inData){
+        Object.assign(this,inData);
+    }
+}
 class History{
     name="";
     id="";
@@ -13,16 +24,18 @@ class History{
     update(inData){
         Object.assign(this,inData);
         this.dateUpdate=new Date();
+        delete this.list;
+        this.list=inData.list.map(v=>(new RecordHistory(v.user,v.data)))
+        return this;
     }
 }
 class RecordHistory{
-    name="";
-    id="";
-    role="";
+    user=false;
     date=new Date();
     data={}
-    constructor(inData){
-        Object.assign(this,inData);
+    constructor(user,inData){
+        this.user=new User(user);
+        this.data=new ObjCollection(inData);
     }
 }
 class UserService extends Service {
@@ -57,7 +70,7 @@ class UserService extends Service {
     async addHistory(user,inData){
         let history=await this.getHistory(user);
 
-        let record=new RecordHistory(Object.assign(inData,user));
+        let record=new RecordHistory(user,new ObjCollection(inData));
         history.list.push(record);
 
         // 写入缓存目录:TODO错误处理

@@ -14,6 +14,10 @@
         {# 后台控制 #}
         {# <script type="module" src="/static/camera.js"></script> #}
         <script type="module" src='/public/js/manage.js'></script>
+
+        {# 公共函数 #}
+        <script type="module" src='/public/js/components.js'></script>
+        
         {# flvplayer #}
         {# <script type="text/javascript" src='/public/js/flvplayer.js'></script> #}
         {# <script type="text/javascript" src='/public/js/flvplayer-control.js'></script> #}

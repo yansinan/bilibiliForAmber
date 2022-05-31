@@ -5,13 +5,13 @@
 
 
 {% macro Collection(objCollection,class="") %}
-    <div class="collection" style="">
+    <div class="collection {{class}}" style="">
     {{CardVideo(objCollection,"cover")}}
     {{ListVideos(objCollection.list,"cover")}}
     </div>
 {% endmacro %}
 
 <div class="collection" style="">
-{{CardVideo(collection,"cover")}}
-{{ListVideos(objVideo,"cover")}}
+{{CardVideo(objCollection,"cover show")}}
+{{ListVideos(objCollection.list,"cover")}}
 </div>

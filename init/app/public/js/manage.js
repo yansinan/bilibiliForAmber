@@ -100,13 +100,5 @@ function eCheckedBVID(e){
         }
     })
 }
-// 点击专辑封面展开
-let $listCollection=document.querySelectorAll(".collection");
-$listCollection.forEach(v=>{
-    v.addEventListener("click",(e)=>{
-        let $collection=e.currentTarget;
-        let $ulVideos=$collection.querySelector(".list.videos.cover");
-        $ulVideos.classList.toggle("show");
-    })
-})
+
 //</script>

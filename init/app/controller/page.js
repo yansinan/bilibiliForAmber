@@ -65,9 +65,9 @@ class HomeController extends Controller {
       }
     }
     // 获取视频信息
-    pageData.objVideo=await this.service.bilibili.video(bvid);
-    pageData.collection.first_frame=""+pageData.objVideo.curData.cover;
-    pageData.collection.part=pageData.objVideo.curData.title;
+    let objVideo=await this.service.bilibili.video(bvid);
+    pageData.objCollection=new ObjCollection(objVideo);
+
     // debugger;
     // objVideo.listData.pages[]={
     //     part:标题
@@ -84,17 +84,17 @@ class HomeController extends Controller {
       name:name || "dr",
       role:role || "parent",
     }
-    let resHistory=await this.service.history.addHistory(user,pageData);
+    let resHistory=await this.service.history.addHistory(user,pageData.objCollection);
 
-    // 读取收藏的专辑
-    pageData.favorites=await this.service.favorites.getFavorites("amber");
+    // 读取收藏的专辑//为了同步到app
+    let listFavorites=await this.service.favorites.getFavorites("amber");
 
     // 渲染
     try {
         let domListVideos=await ctx.renderView("components/Collection.nj", pageData);
         ctx.body={
           status:200,
-          data:pageData.objVideo,
+          data:pageData,
           dom:domListVideos,
 
         }

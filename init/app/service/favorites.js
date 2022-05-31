@@ -3,17 +3,17 @@ const Service = require('egg').Service;
 class UserService extends Service {
     async getFavorites(name="amber"){
         let history=await this.service.history.getHistory(name);
-        let listCollections=[];
+        let listRecords=[];
         history.list.forEach(v=>{
-            let isFiltered=listCollections.find(c=>{
-                if(!v.objVideo.ids || !c.objVideo.ids)debugger
-                return v.objVideo.ids.bvid==c.objVideo.ids.bvid;
+            let isFiltered=listRecords.find(c=>{
+                if(!v.data.ids || !c.data.ids)debugger
+                return v.data.ids.bvid==c.data.ids.bvid;
             }) 
-            if(!isFiltered)listCollections.push(v);
+            if(!isFiltered)listRecords.push(v);
         })
         //保存到app
-        this.app.listFavorites=listCollections;
-        return listCollections;
+        this.app.listFavorites=listRecords;
+        return listRecords;
     }
 }
 module.exports = UserService;

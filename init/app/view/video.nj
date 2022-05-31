@@ -13,6 +13,8 @@
         <link rel="stylesheet" type="text/css" href="/public/css/main.css">
         {# js主程序 #}
         <script type="module" src='/public/js/video.js'></script>
+        {# 公共函数 #}
+        <script type="module" src='/public/js/components.js'></script>
 
         {# flvplayer #}
         {# <script type="text/javascript" src='/public/js/flvplayer.js'></script> #}
@@ -38,7 +40,7 @@
             
             {# 专辑列表 #}
             <div id="listVideos" class="row listCollection">
-            {{Collection(objCollection)}}
+            {{Collection(objCollection," collapsable")}}
             </div>
 
             {# 收藏夹 #}
