@@ -1,8 +1,8 @@
 /*
  * @Author: dr 
  * @Date: 2021-01-26 
- * @Last Modified by: mikey.zhaopeng
- * @Last Modified time: 2022-05-28 02:17:51
+ * @Last Modified by: dr
+ * @Last Modified time: 2022-05-31 02:28:10
  */
 
 'use strict';
@@ -112,118 +112,106 @@ class ServicePlugin extends Service {
     //     }
     //     return listFilePathTree;
     // }
-    //缓存json数据
-    // async cacheJSON(pathFile,objCallBack,isLocalFirst=true,isUpdateAfter=true){
-    //     const {
-    //         ctx,
-    //         app
-    //     } = this; 
-    //     let that=this;
-    //     // const console=this.logger;
-    //     const folder=path.dirname(pathFile);
-    //     const strFile=path.basename(pathFile);
-    //     if (!fs.existsSync(folder)) fs.mkdirSync(folder,{recursive: true});
-    //     let data=false;
-    //     let res = false;
-    //     // 强制更新
-    //     if(isLocalFirst){
-    //         // 优先用内存缓存
-    //         data = app.cache.get(strFile);
-    //         if(!_.isEmpty(data)){
-    //             //data=JSON.parse(data);
-    //             // console.info("缓存from:memory:",strFile);
-    //         }else if (fs.existsSync(pathFile)) {
-    //             // 同步读取:TODO错误处理
-    //             data = JSON.parse(fs.readFileSync(pathFile, 'utf-8'));
-    //             // console.info("缓存from:file:",strFile);
-    //         }
-    //     }
-    //     if((!isLocalFirst || _.isEmpty(data))){// 如果强制更新，或者没有缓存，或者强制后更新
-    //         try{
-    //             data=await objCallBack.fun.call(objCallBack.tar || this,...(objCallBack.params || []));//:TODO错误处理
-    //         }catch(err){
-    //             that.logger.error("service.uploadFiles.cacheJSON 执行指定的objCallBack.fun失败",err.message);
-    //             throw err;
-    //         }
-    //         ctx.runInBackground(async () => {
-    //             let jsonData=JSON.stringify(data);
-    //             // 写入内存缓存
-    //             ctx.helper.setMemoryCache(strFile, data, 1000 * 60 * 60 * 24);
-    //             // 写入缓存目录:TODO错误处理
-    //             res = fs.writeFileSync(pathFile, jsonData);
-    //             // console.info("service.uploadFiles.cacheJSON 延迟缓存memory&file完成",strFile);
-    //         });
-    //     }
-    //     if(isUpdateAfter){
-    //         ctx.runInBackground(async () => {
-    //             try{
-    //                 // 这里面的异常都会统统被 Backgroud 捕获掉，并打印错误日志
-    //                 res = await this.cacheJSON(pathFile,objCallBack,false,false);
-    //                 // console.info("service.uploadFiles.cacheJSON 事后更新",strFile);
-    //             }catch(err){
-    //                 debugger;
-    //                 that.logger.error("service.uploadFiles.cacheJSON 事后更新失败；清除所有缓存",strFile);
-    //                 ctx.helper.setMemoryCache(strFile, false, 0);
-    //                 // 文件是否存在;
-    //                 if (fs.existsSync(pathFile)) {
-    //                     fs.unlinkSync(pathFile);
-    //                 }
-    //                 throw err;
-    //             }
-    //         });
-    //         //new Promise((resolve,reject)=>{
-    //         //    return this.cacheJSON(pathFile,objCallBack,false,false);
-    //         //}).then(res=>{
-    //         //    console.info("service.uploadFiles.cacheJSON 事后更新",res);
-    //         //})
-    //     }
-    //     return data || res;
-    // }
+
     // 保存二进制文件:return=>{pathFile:服务器绝对路径,url:访问的相对}
     async saveBinary(urlFile,data){
-        let pathFile=this.joinPublic(urlFile)
-        let folder=path.dirname(pathFile);
-        if (!fs.existsSync(folder)) {
-            fs.mkdirSync(folder,{recursive: true});
-        }
-        // 写入缓存目录:TODO错误处理
-        let res = fs.writeFileSync(pathFile, data ,"binary");
-        res=res || {};
-        res.pathFile=pathFile;
-        res.url=app.config.static.prefix+urlFile;
-        return res;  
+        // let pathFile=this.joinPublic(urlFile)
+        // let folder=path.dirname(pathFile);
+        // if (!fs.existsSync(folder)) {
+        //     fs.mkdirSync(folder,{recursive: true});
+        // }
+        // // 写入缓存目录:TODO错误处理
+        // let res = fs.writeFileSync(pathFile, data ,"binary");
+        // res=res || {};
+        // res.pathFile=pathFile;
+        // res.url=app.config.static.prefix+urlFile;
+        // return res;
+        return await this.app.files.saveBinary(urlFile,data);  
     }
     // 检查文件或文件夹，无论是否存在都创建文件夹，返回服务器绝对路径
-    checkFolderSync(urlFile){
-        const console=this.logger;
-        const {
-            ctx,
-            app
-        } = this;   
-        let pathFile=this.joinPublic(urlFile)
-        let folder=path.dirname(pathFile);
-        if (!fs.existsSync(folder)) {
-            fs.mkdirSync(folder,{recursive: true});
-        }
-        return pathFile;//`${app.config.static}/${uploadForder}/${nameServerFile}`;
+    checkFolderSync(urlFile){ 
+        return this.app.files.checkFolderSync(urlFile)
     }
     // 检查文件，无论是否存在都创建文件夹
+    // example:urlFile="/cache/xxx.json"
     existsSync(urlFile){
-        const console=this.logger;
+        return this.app.files.existsSync(urlFile)
+    }
+    joinPublic(...params){return this.app.files.joinPublic(...params)}
+    get publicDir(){return this.app.files.publicDir}
+
+
+    //缓存json数据
+    // example:        
+    // 检查服务器是否有文件记录
+    // pageData.navigation = await this.service.uploadFiles.cacheJSON(`${(process.cwd() + '/app/public')}/cache/objNavigation.json`,{tar:this,fun:ctx.helper.reqJsonData, params:['contentCategory/getList', payload] },true,isUpdateAfter);
+    async cacheJSON(pathFile,objCallBack,isLocalFirst=true,isUpdateAfter=true){
         const {
             ctx,
             app
-        } = this;   
-        let pathFile=this.joinPublic(urlFile)
-        let folder=path.dirname(pathFile);
-        if (!fs.existsSync(folder)) {
-            fs.mkdirSync(folder,{recursive: true});
+        } = this; 
+        let that=this;
+        // const console=this.logger;
+        const folder=path.dirname(pathFile);
+        const strFile=path.basename(pathFile);
+        if (!fs.existsSync(folder)) fs.mkdirSync(folder,{recursive: true});
+        let data=false;
+        let res = false;
+        // 强制更新
+        if(isLocalFirst){
+            // 优先用内存缓存
+            data = app.cache.get(strFile);
+            if(!_.isEmpty(data)){
+                //data=JSON.parse(data);
+                // console.info("缓存from:memory:",strFile);
+            }else if (fs.existsSync(pathFile)) {
+                // 同步读取:TODO错误处理
+                data = JSON.parse(fs.readFileSync(pathFile, 'utf-8'));
+                // console.info("缓存from:file:",strFile);
+            }
         }
-        if(fs.existsSync(pathFile))return path.join(app.config.static.prefix,urlFile)//`${app.config.static}/${uploadForder}/${nameServerFile}`;
-        else return false;
+        if((!isLocalFirst || _.isEmpty(data))){// 如果强制更新，或者没有缓存，或者强制后更新
+            try{
+                data=await objCallBack.fun.call(objCallBack.tar || this,...(objCallBack.params || []));//:TODO错误处理
+            }catch(err){
+                that.logger.error("service.uploadFiles.cacheJSON 执行指定的objCallBack.fun失败",err.message);
+                throw err;
+            }
+            ctx.runInBackground(async () => {
+                let jsonData=JSON.stringify(data);
+                // 写入内存缓存
+                ctx.helper.setMemoryCache(strFile, data, 1000 * 60 * 60 * 24);
+                // 写入缓存目录:TODO错误处理
+                res = fs.writeFileSync(pathFile, jsonData);
+                // console.info("service.uploadFiles.cacheJSON 延迟缓存memory&file完成",strFile);
+            });
+        }
+        if(isUpdateAfter){
+            ctx.runInBackground(async () => {
+                try{
+                    // 这里面的异常都会统统被 Backgroud 捕获掉，并打印错误日志
+                    res = await this.cacheJSON(pathFile,objCallBack,false,false);
+                    // console.info("service.uploadFiles.cacheJSON 事后更新",strFile);
+                }catch(err){
+                    debugger;
+                    that.logger.error("service.uploadFiles.cacheJSON 事后更新失败；清除所有缓存",strFile);
+                    ctx.helper.setMemoryCache(strFile, false, 0);
+                    // 文件是否存在;
+                    if (fs.existsSync(pathFile)) {
+                        fs.unlinkSync(pathFile);
+                    }
+                    throw err;
+                }
+            });
+            //new Promise((resolve,reject)=>{
+            //    return this.cacheJSON(pathFile,objCallBack,false,false);
+            //}).then(res=>{
+            //    console.info("service.uploadFiles.cacheJSON 事后更新",res);
+            //})
+        }
+        return data || res;
     }
-    joinPublic(...params){return path.join(this.publicDir,...params)}
-    get publicDir(){return (process.cwd() + '/app/public');}
+    
 }
 
 module.exports = ServicePlugin;
