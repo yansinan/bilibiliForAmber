@@ -4,45 +4,27 @@ export {WSMsg}
 export class WSKeepAliveClient extends EventTarget{
     
     static dictClients={};
-    // 通过初始化的设备信息，实例一个client
-    static updateStatus(idClient,objStatus){
-        const self=WSKeepAliveClient;
-        if(!objStatus || (!idClient && !objStatus.id && (!objStatus.misc || !objStatus.misc.imei)) ){
-            return false
-        }
-        idClient= idClient || (objStatus.misc && objStatus.misc.imei) || objStatus.id ;
-        // 检查是否新建
-        
-        if(!self.dictClients[idClient]){
-            // 新实例，并触发事件
-            self.dictClients[idClient] = self.dictClients[idClient] || new self(idClient);
-            self.dictClients[idClient].status=objStatus; //这里先更新，才会获取urlImgLatest
-            self.dispatchEvent(new CustomEvent("CLIENT_CREATE",{detail:{client:self.dictClients[idClient]}}))
-        }else{
-            self.dictClients[idClient].status=objStatus;
-        }
-        self[idClient]=self.dictClients[idClient];
-        return self[idClient];
-    }
-    // websocket公用
-    static #wsDispatcher={};
-    static get wsDispatcher(){  return WSKeepAliveClient.#wsDispatcher; }
-    static get ws(){ return WSKeepAliveClient.wsDispatcher.ws; }
-    static get role(){ return WSKeepAliveClient.wsDispatcher.role; }
-    static get id(){ return WSKeepAliveClient.wsDispatcher.id; }
+
+    // // websocket公用
+    static get self(){  return this; }
+    static wsDispatcher={};
+    // static get wsDispatcher(){  return this.#wsDispatcher; }
+    static get ws(){ return this.wsDispatcher.ws; }
+    static get role(){ return this.wsDispatcher.role; }
+    static get id(){ return this.wsDispatcher.id; }
 
     //将ws的事件映射出去
     static addEventListener(type, listener, options){
-        const self=WSKeepAliveClient;
+        const self=this.self;
         self.wsDispatcher.addEventListener(type, listener, options)
     }
     static dispatchEvent(params){
-        const self=WSKeepAliveClient;
-        self.wsDispatcher.dispatchEvent(params);     
+        const self=this.self;
+        self.wsDispatcher.dispatchEvent(params);
     };
     static initWebsocket(url,role,id){
-        const self=WSKeepAliveClient;
-        self.#wsDispatcher=new WebSocketKeepAlive(url,role,id);
+        const self=this.self;
+        self.wsDispatcher=new WebSocketKeepAlive(url,role,id);
         self.addEventListener("WEBSOCKET_CONNECTED",(e)=>{
             //0 (WebSocket.CONNECTING)正在链接中
             //1 (WebSocket.OPEN)已经链接并且可以通讯
@@ -95,7 +77,27 @@ export class WSKeepAliveClient extends EventTarget{
                 data.id && self.dictClients[data.id] && self.dictClients[data.id].dispatchEvent(new CustomEvent(data.event || "UPDATE_STATUS",{detail:data}));
             }
         })
-        return WSKeepAliveClient.ws;
+        return this.self.ws;
+    }
+    // 通过初始化的设备信息，实例一个client
+    static updateStatus(idClient,objStatus){
+        const self=this.self;
+        if(!objStatus || (!idClient && !objStatus.id && (!objStatus.misc || !objStatus.misc.imei)) ){
+            return false
+        }
+        idClient= idClient || (objStatus.misc && objStatus.misc.imei) || objStatus.id ;
+        // 检查是否新建
+        
+        if(!self.dictClients[idClient]){
+            // 新实例，并触发事件
+            self.dictClients[idClient] = self.dictClients[idClient] || new self(idClient);
+            self.dictClients[idClient].status=objStatus; //这里先更新，才会获取urlImgLatest
+            self.dispatchEvent(new CustomEvent("CLIENT_CREATE",{detail:{client:self.dictClients[idClient]}}))
+        }else{
+            self.dictClients[idClient].status=objStatus;
+        }
+        self[idClient]=self.dictClients[idClient];
+        return {idClient,objStatus};
     }
 
     id;
@@ -108,7 +110,6 @@ export class WSKeepAliveClient extends EventTarget{
 
     };
     constructor(imei) {
-        const self=WSKeepAliveClient;
 
         super();
         this.id=imei;
@@ -122,8 +123,8 @@ export class WSKeepAliveClient extends EventTarget{
         function eMessageSent(e){
             this.hasReplied=true;
         }
-        self.addEventListener("WEBSOCKET_CLOSED",eClosed)
-        self.addEventListener("WEBSOCKET_DISCONNECT",eClosed)
+        this.class.addEventListener("WEBSOCKET_CLOSED",eClosed)
+        this.class.addEventListener("WEBSOCKET_DISCONNECT",eClosed)
 
         this.addEventListener("SERVER_MESSAGE",eMessageSent); //收到任何msg
         this.addEventListener("PONG",(e)=>{
@@ -132,7 +133,8 @@ export class WSKeepAliveClient extends EventTarget{
         //this.addEventListener("WEBSOCKET_SERVER_SENT",eMessageSent); //发送的命令有反馈
 
     }
-    get ws(){return WSKeepAliveClient.ws};
+    get class(){return this.constructor};
+    get ws(){return this.constructor.ws};
     get urlImgLatest(){return this.status.urlImgLatest}
     get status(){return this.__status}
     set status(v){
@@ -208,8 +210,8 @@ export class WSKeepAliveClient extends EventTarget{
     remoteStatus(){
         let that=this;
         const data={
-            id:WSKeepAliveClient.id,
-            role:WSKeepAliveClient.role,
+            id:this.class.id,
+            role:this.class.role,
             type:"command",
             target:that.id || "*camera",
             time:Date.now(),
@@ -238,3 +240,24 @@ export class WSKeepAliveClient extends EventTarget{
     // }
 }
 
+export class WSDuplexAliveClient extends WSKeepAliveClient{
+    
+    // 给服务器发送指令
+    static command(strFun,params=[]){
+        const self=WSVideoPlayTimeManager;
+        const ws=self.ws;
+        const jsonToSend=WSMsg.jsonTo(self.id,"server",{
+            command:strFun,
+            params,
+        })
+        if(ws.readyState==1)ws.send(jsonToSend);
+    }
+    // 给服务器发送事件
+    static event(strEvent,data={}){
+        const self=WSVideoPlayTimeManager;
+        const ws=self.ws;
+        data.event=strEvent || data.event;
+        const jsonToSend=WSMsg.jsonTo(self.id,"server",data,data.event);
+        if(ws.readyState==1)ws.send(jsonToSend);
+    }
+}

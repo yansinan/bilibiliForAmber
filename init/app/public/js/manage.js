@@ -1,9 +1,9 @@
 //<script type="module">
-import {WSKeepAliveClient,WSMsg} from './WSKeepAliveClient.js';
+import {WSKeepAliveClient,WSMsg,WSDuplexAliveClient} from './WSKeepAliveClient.js';
 //window.dictCameras=Camera.dictCameras;
 const MY_ID="dr";
 const MY_ROLE="parent";
-class WSVideoPlayTimeManager extends WSKeepAliveClient{
+class WSVideoPlayTimeManager extends WSDuplexAliveClient{
     static initWebsocket(){
         super.initWebsocket(`ws://${window.location.host}`,MY_ROLE,MY_ID);
         const self=WSVideoPlayTimeManager;
@@ -54,24 +54,6 @@ class WSVideoPlayTimeManager extends WSKeepAliveClient{
 
     }
 
-    // 给服务器发送指令
-    static command(strFun,params=[]){
-        const self=WSVideoPlayTimeManager;
-        const ws=self.ws;
-        const jsonToSend=WSMsg.jsonTo(self.id,"server",{
-            command:strFun,
-            params,
-        })
-        if(ws.readyState==1)ws.send(jsonToSend);
-    }
-    // 给服务器发送事件
-    static event(strEvent,data={}){
-        const self=WSVideoPlayTimeManager;
-        const ws=self.ws;
-        data.event=strEvent || data.event;
-        const jsonToSend=WSMsg.jsonTo(self.id,"server",data,data.event);
-        if(ws.readyState==1)ws.send(jsonToSend);
-    }
 }
 // 初始化
 WSVideoPlayTimeManager.initWebsocket();
