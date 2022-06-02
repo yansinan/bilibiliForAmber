@@ -2,7 +2,7 @@
 import {ControllerPlaylist} from './ControllerPlaylist.js';
 import {WSPlayerClient} from './WSPlayerClient.js';
 const MY_ID="amber";
-
+// 用于与服务器通信：处理信息，发布命令
 class WSVideoPlayer extends WSPlayerClient{
     static initWebsocket(MY_ID){
         super.initWebsocket("video",MY_ID)
@@ -46,11 +46,6 @@ class WSVideoPlayer extends WSPlayerClient{
     // 注意：此函数中的this=WebSocketKeepAlive，不能用
     static eUpdatePlaylist(e){
         const that=WSVideoPlayer;
-        setTimeout(()=>{
-            that.controller.play();
-            // debugger;
-        },2000)
-
     }
     // 本地播放列表发生了变化
     static eStatusPlaylistChanged(e){
