@@ -244,7 +244,7 @@ export class WSDuplexAliveClient extends WSKeepAliveClient{
     
     // 给服务器发送指令
     static command(strFun,params=[]){
-        const self=WSVideoPlayTimeManager;
+        const self=this;
         const ws=self.ws;
         const jsonToSend=WSMsg.jsonTo(self.id,"server",{
             command:strFun,
@@ -254,7 +254,7 @@ export class WSDuplexAliveClient extends WSKeepAliveClient{
     }
     // 给服务器发送事件
     static event(strEvent,data={}){
-        const self=WSVideoPlayTimeManager;
+        const self=this;
         const ws=self.ws;
         data.event=strEvent || data.event;
         const jsonToSend=WSMsg.jsonTo(self.id,"server",data,data.event);

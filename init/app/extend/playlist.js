@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:53:48 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-02 04:30:59
+ * @Last Modified time: 2022-06-02 08:07:00
  */
 'use strict';
 const url = require("url");
@@ -18,6 +18,9 @@ class ObjMedia{
     poster="";
     idx=1;
     poster="";
+    // 临时测试,没想好
+    autoplay=true;
+
     constructor(inData){
         let data=inData.curData || inData.listData || inData.data || inData;
         if(data){

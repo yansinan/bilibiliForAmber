@@ -25,10 +25,12 @@ export class WSPlayerClient extends WSDuplexAliveClient{
     }
     static __playlist=false;//播放列表
     static __listFavorites=[];//收藏夹列表
+    static __objVideo={};//当前播放器视频
     static get playlist(){
         return this.__playlist;
     }
     static set playlist(v){
+        if(!v)return;
         this.__playlist=v;
         this.dispatchEvent(new CustomEvent("UPDATE_PLAYLIST",{detail:this.__playlist}))
     }
@@ -36,9 +38,18 @@ export class WSPlayerClient extends WSDuplexAliveClient{
         return this.__listFavorites;
     }
     static set listFavorites(v){
+        if(!v)return;
         this.__listFavorites=v;
         this.dispatchEvent(new CustomEvent("UPDATE_FAVORITES",{detail:this.__listFavorites}))
-    }  
+    }
+    static get objVideo(){
+        return this.__objVideo;
+    }
+    static set objVideo(v){
+        if(!v)return;
+        this.__objVideo=v;
+        this.dispatchEvent(new CustomEvent("UPDATE_VIDEO",{detail:this.__objVideo}))
+    }
     // 状态更新：检查dictClients
     static updateStatus(idClient,objStatus){
         super.updateStatus(idClient,objStatus);
@@ -46,10 +57,12 @@ export class WSPlayerClient extends WSDuplexAliveClient{
             listFavorites, //收藏夹
             objPlaylist, //播放列表
             listClients, //客户端情况
+            objVideo,//当前播放的视频
         }=objStatus;
         this.listFavorites=listFavorites;
         this.playlist=objPlaylist;
-        
+        this.objVideo=objVideo;
+
         return {idClient,objStatus};
     }
     // 任意客户端创建成功
@@ -82,6 +95,11 @@ export class WSPlayerClient extends WSDuplexAliveClient{
                 that.listFavorites=e.detail.data;
                 debugger
             })
+            // client.addEventListener("SERVER_RETURN_PLAYER_COMMAND",(e)=>{
+            //     // 服务器上的播放列表
+            //     const {strFunName,params}=e.detail.data.strFunName;
+            //     if(typeof that["strFunName"] == "function")that["strFunName"](params);
+            // })
         }
         return client
     }
