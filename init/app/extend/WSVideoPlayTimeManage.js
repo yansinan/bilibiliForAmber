@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-02 08:15:08
+ * @Last Modified time: 2022-06-02 11:18:08
  */
 'use strict';
 const url = require("url");
@@ -50,7 +50,8 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     }
     static eConnected(ws,req){  //在connection事件中，回调函数会传入一个WebSocket的实例，表示这个WebSocket连接。
       // const ip = req.connection.remoteAddress;
-      let wsWrappe=new WSVideoPlayTimeManage(ws,req);
+      let wsWrapper=new WSVideoPlayTimeManage(ws,req);
+      wsWrapper.addListener("STATUS_CLIENT_PLAYER",wsWrapper.eStatusClientPlayer)
     }
     // // 各个客户端播放列表 暂时指向app.playManager
     // playManager=false;
@@ -61,13 +62,24 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     eTextMessage(inMessage,isBinary){
       const {ws,wsWrapper,message}=super.eTextMessage(inMessage,isBinary);
 
-      // 如果命令是一个存在的功能函数，则执行它；
-      let objFunction=this.checkCommand(message);
+      // 任一方上线，互相通知
+      if(ws.wrapper.role=="parent" || ws.wrapper.role=="video"){
+        // 调整数据,message is Buff
+        let {dataSent,listClientsSent}=wsWrapper.broadcastTo("*",message);
+        console.log(`[SERVER] Received from '${ws.wrapper.id}.${ws.wrapper.role}':`,JSON.parse(dataSent).data,`,to cliets:[${listClientsSent.map(v=>(v.id)).join(",")}]`)
+      }
+    }
+    // 如果命令是一个存在的功能函数，则执行它；
+    checkCommand(inMsg){
+      const ws=this.ws;
+      const wsWrapper=this;
+
+      let objFunction=super.checkCommand(inMsg);
       if(objFunction){
         // objFunction.fun(objFunction.params)
         let res=objFunction.fun.call(this,...(objFunction.params || []));//:TODO错误处理
         // res.event  res.data
-        // 如果需要返回数据
+        // 如果需要返回数据给客户端
         if(res.event){
           ws.send(WSMsg.jsonTo("server",wsWrapper.id,res.data,res.event),{isBinary:false,fin:true},(e)=>{
             // e==undefined
@@ -75,12 +87,14 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
           });//data可以是对象或者json字符串
         }
       }
-      // 任一方上线，互相通知
-      if(ws.wrapper.role=="parent" || ws.wrapper.role=="video"){
-        // 调整数据,message is Buff
-        let {dataSent,listClientsSent}=wsWrapper.broadcastTo("*",message);
-        console.log(`[SERVER] Received from ${ws.wrapper.role}:${dataSent},to Views:[${listClientsSent.map(v=>(v.id)).join(",")}]`)
-      }
+    }
+    // 服务器根据指令查找客户端触发的事件
+    checkEvent(inMsg){
+      let {isDispatched,isEvent}=super.checkEvent(inMsg);
+      const wsWrapper=this;
+      if(isEvent && wsWrapper.role=="video")isDispatched=this.emit("STATUS_CLIENT_PLAYER",inMsg);
+
+      return {isDispatched,isEvent};
     }
     // 请求更新各客户端状态:
     // 返回：播放列表，所有客户端id,role是否在线
@@ -104,7 +118,7 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
       // 获取所有客户端状态：
       let listClients=this.getlistRoleMember("*");//返回所有成员列表;
       let listStatusClients=listClients.map(v=>({role:v.role,id:v.id,isAlive:v.isAlive}));
-      console.log(`[WSVideoPlayTimeManage]`,app.listFavorites &&app.listFavorites.length,app.playManager && app.playManager.length);
+      console.log(`[WSVideoPlayTimeManage]`,app.listFavorites && app.listFavorites.length,app.playManager && app.playManager.length);
       // 需要返回数据
       return {
         event:"UPDATE_STATUS",
@@ -204,6 +218,56 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
         objPlaylist, 
         objVideo,
       })
+    }
+    // 播放器端同步触发事件到服务器
+    eStatusClientPlayer(e){
+      const {wsWrapper,app,ws,manager}=this.helperConst(this);
+      const event=e.data.event || e.event;
+      // 要发给客户端命令？
+      const res={
+        event:false,
+        data:{
+          objPlaylist:manager.obj,//播放列表
+        },
+        target:""
+      }
+      const srcClientPlayerNow=e.data.src;
+      // 同步视频播放状态
+      let videoClientPlayerNow=manager.findBySrc(srcClientPlayerNow);
+      if(!videoClientPlayerNow){
+        debugger;
+        return;
+      }
+      // 同步
+      videoClientPlayerNow.timePlayback=e.data.currentTime;
+      videoClientPlayerNow.played==e.data.ended;
+      videoClientPlayerNow.paused==e.data.paused;
+      videoClientPlayerNow.volume==e.data.volume;
+
+      // 单个视频播放结束
+      if(event=="ended"){
+        // videoClientPlayerNow.played=true;
+        // 考虑是否下一个
+        res.event="UPDATE_STATUS";
+        res.data.objVideo=manager.next;
+        console.log(`[SERVER]<${event}>===>before`,videoClientPlayerNow.src,manager.now);
+      }
+      // 视频正在播放
+      if(event=="playing" || event=="pause" || event=="play"){
+        // 通知其他人
+        // console.log(`[SERVER]<${event}>===>before`,videoClientPlayerNow.src,manager.now);
+        // videoClientPlayerNow.isNow=true;
+        manager.now=videoClientPlayerNow; //只改变了__idxNow 和 played=false
+        // console.log(`[SERVER]<${event}>===>after`,videoClientPlayerNow.src,manager.now);
+
+      }
+      if(res.event){
+        ws.send(WSMsg.jsonTo("server",wsWrapper.id,res.data,res.event),{isBinary:false,fin:true},(e)=>{
+          // e==undefined
+          // console.log(`[SERVER] Want <${res.event}> to ${ws.wrapper.id}:`)
+          console.log(`[SERVER] Want <${res.data.objVideo.src}> to ${ws.wrapper.id}:`)
+        });//data可以是对象或者json字符串
+      }
     }
     // // 搜索bvid下的视频清单
     // getVideoList(bvid){

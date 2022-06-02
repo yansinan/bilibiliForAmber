@@ -65,13 +65,14 @@ class WSVideoPlayer extends WSPlayerClient{
     static eStatusVideoChanged(e){
         const that=WSVideoPlayer;
         let statusPlayer=e.detail;
-        console.log(`[eStatusVideoChanged]新状态:`,statusPlayer)
         const event=e.detail.event;
-        // 单个视频播放结束
-        if(event=="ended"){
-            // 考虑是否下一个
-            that.command("setPlayerNext");
-        }
+        console.log(`[eStatusVideoChanged]新状态:${event}`,statusPlayer)
+        // // 单个视频播放结束
+        // if(event=="ended"){
+        //     // 考虑是否下一个
+        //     that.command("setPlayerNext");
+        // }
+        // 同步事件到服务器
         that.event(event,statusPlayer);
         return event;
     }

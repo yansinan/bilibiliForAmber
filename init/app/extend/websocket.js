@@ -1,4 +1,7 @@
 'use strict';
+// 引入 events 模块
+var events = require('events');
+
 const url = require("url");
 const WebSocket = require('ws')
 const shortid = require('shortid');
@@ -56,7 +59,7 @@ const moment = require("moment");
         }
       }
     }
-class WSClientWrapper{
+class WSClientWrapper extends events.EventEmitter{
   static app=null;
   static wss=null;
   static getServer(app,server){
@@ -113,13 +116,14 @@ class WSClientWrapper{
   role="";
   __isAlive=false;
   constructor(inWebsocketClient,initRequest){
+    super();
     let that=this;
     this.ws=inWebsocketClient;
     const ws=this.ws;
     ws.wrapper=this;
     // 标识区分客户端
     const query = url.parse(initRequest.url, true).query;
-    console.log(`[SERVER] connection()`,query);
+    console.log("[SERVER] connection()",query);
     this.id=query.id || shortid.generate;
     this.role=query.role || "view";
     
@@ -280,6 +284,14 @@ class WSClientWrapper{
       try{
         let message=JSON.parse(inMessage);
         message.data=message.data || {};
+
+        // 如果命令是一个存在的功能函数，则执行它；
+        let objFunction=this.checkCommand(message);
+        if(objFunction){
+
+        }else{
+          let {isDispatched,isEvent}=this.checkEvent(message);
+        }
         return {
           ws,wsWrapper,message
         }
@@ -293,10 +305,19 @@ class WSClientWrapper{
 
     // 服务器根据指令查找命令函数
     checkCommand(inMsg){
-      if(inMsg.type=="command" && inMsg.data.command){
+      let isCommand= inMsg && inMsg.data && inMsg.type=="command" && inMsg.data.command;
+      if(isCommand){
         if(typeof(this[inMsg.data.command]) ===  'function')return {fun:this[inMsg.data.command],params:inMsg.data.params}
       }
       return false;
+    }
+    // 服务器根据指令查找客户端触发的事件
+    checkEvent(inMsg){
+      let isDispatched=false;
+      let isEvent=inMsg && inMsg.type && inMsg.type=="event" && inMsg.data && inMsg.data.event;
+      if(isEvent) isDispatched=this.emit("CLIENTS_EVENT",inMsg);
+      
+      return {isDispatched,isEvent};
     }
 }
 // WSWebsiteClient

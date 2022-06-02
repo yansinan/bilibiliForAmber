@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:53:48 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-02 08:07:00
+ * @Last Modified time: 2022-06-02 11:20:24
  */
 'use strict';
 const url = require("url");
@@ -73,7 +73,7 @@ class ObjVideo extends ObjMedia{
     timePlayback=0;
     volume=1;//0-1
     played=false; //至少完整播放过一遍
-    isNow=false;
+    // isNow=false;
     constructor(inData){
         super(inData);
 
@@ -93,10 +93,11 @@ class ObjVideo extends ObjMedia{
 class ArrPlaylist extends Array{
     id=false;
     name="";
-	
+	__idxNow=0;
     __isSingle=false;
     __isRandom=false;
     __isLoop=false;
+    findIndexBy(key,value){ return this.findIndex(v=>(v[key]==value));}
     findBy(key,value){ return this.find(v=>(v[key]==value));}
 	findByTitle(inTitle){ return this.findBy("title",inTitle); }
 	findBySrc(inSrc){return this.findBy("src",inSrc);}
@@ -137,28 +138,36 @@ class ArrPlaylist extends Array{
     }
     // 当前视频以及信息{idx,video}
 	get idxNow(){
-        let idx=this.findIndex((v,idx,arr)=>{
-            return v.isNow;
-        })
-        return idx!=-1 ? idx : 0;
+        // let idx=this.findIndex((v,idx,arr)=>{
+        //     return v.isNow;
+        // })
+        // return idx!=-1 ? idx : 0;
+        return this.__idxNow==-1 ? 0 : this.__idxNow;
     }
 	get now(){
         return this[this.idxNow];
     }
     // 强制选择某一个
-    set now(vidoe){
+    set now(video){
         let videoFound=false;
-        for( k in video){
-            videoFound=this.findBy(k,video[k]);
-            if(videoFound)break
+        // 清除正在播放记录？
+        let idxFound=0;
+        for( let k in video){
+            idxFound=this.findIndexBy(k,video[k]);
+            if(idxFound!=-1){
+                videoFound=this[idxFound]
+                if(videoFound)break
+            }
         }
         if(videoFound){
             // // 因为循环忽略played,所以如果不是循环
             // if(!this.isLoop || this.isSingle) videoFound.resetPlay();
             // if(this.isRandom && videoFound.played)
-            videoFound.resetPlay();
-            videoFound.isNow=true;
-        }
+            // videoFound.resetPlay();
+            // videoFound.isNow=true;
+            videoFound.played=false;
+            this.__idxNow=idxFound;
+        }else debugger //不在播放列表，应该添加到播放列表？
     }
     // 随机序号
     get idxRandom(){

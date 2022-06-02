@@ -82,6 +82,7 @@ export class ControllerPlayer extends EventTarget{
                 played:$player.played,
                 currentTime :$player.currentTime,
                 volume:$player.volume,
+                src:$player.src.replace(window.location.origin,""),
             })
             // let j=JSON.stringify($player);// j={}
             // console.log(`[ControllerPlaylist]$player status update`,event);
