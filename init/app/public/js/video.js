@@ -26,20 +26,26 @@ class WSVideoPlayer extends WSPlayerClient{
 
         return client;
     }
-
-    // 播放列表更新
-    // 注意：此函数中的this=WebSocketKeepAlive，不能用
-    static eUpdatePlaylist(e){
-        const that=WSVideoPlayer;
+    static set playlist(v){
+        super.playlist=v;
+        // this==WSVideoPlayer
+        const that=this;
         // 初始化一个播放列表
         if(!that.controller){
-            that.controller=new ControllerPlaylist(that.$player,that.playlist);
+            that.controller=new ControllerPlaylist(that.$player);
+            that.controller.update(that.__playlist);
+            // debugger;
             // 给controller添加监听
             that.controller.addEventListener("STATUS_LIST",that.eStatusPlaylistChanged)
             that.controller.addEventListener("STATUS_VIDEO",that.eStatusVideoChanged)
             // that.controller.addEventListener("STATUS_TIMER",that.e)
             // that.controller.addEventListener("STATUS_RESTING",that.e)
         }
+    }
+    // 播放列表更新
+    // 注意：此函数中的this=WebSocketKeepAlive，不能用
+    static eUpdatePlaylist(e){
+        const that=WSVideoPlayer;
         setTimeout(()=>{
             that.controller.play();
             // debugger;

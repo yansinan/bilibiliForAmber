@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:49:41 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-01 09:34:34
+ * @Last Modified time: 2022-06-02 04:12:04
  */
 import {WebSocketKeepAlive} from './websocket.js';
 // 用于播放列表;
@@ -31,10 +31,10 @@ export class ControllerPlaylist extends EventTarget{
     // STATUS_VIDEO
     // STATUS_TIMER    
     // STATUS_RESTING
-    constructor(in$player,inPlaylist=false){
+    constructor(in$player){
         super();
         this.$player=in$player;
-        this.playlist=inPlaylist || new ArrPlaylist();
+        this.playlist=new ArrPlaylist("client:player");
         // 添加播放器监听
         this.initPlayer(this.$player);
 
@@ -45,17 +45,28 @@ export class ControllerPlaylist extends EventTarget{
     addByCollection(){}
     add(listVideos){}
     del(listVideos){}
-    update(){}
+    update(inData){
+        this.playlist.obj=inData;
+    }
     swap(){}
     
     //播放控制
-    load(){}
+    load(objMedia){
+        this.$player.src=objMedia.src;
+        this.$player.load();
+    }
     prev(){}
     next(){
         // 判断是否符合更换的条件
+
         // 查找playlist
-        // 加载下一个src&load
-        // play
+        let videoNext=this.playlist.next
+        if(videoNext){
+            // 加载下一个src&load
+            this.load(videoNext)
+            // play            
+        }else debugger;
+
     }
     play(){
         this.$player.play().then(res=>{

@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:53:48 
  * @Last Modified by: dr
- * @Last Modified time: 2022-05-31 05:32:22
+ * @Last Modified time: 2022-06-02 04:10:53
  */
 
 class ObjMedia{
@@ -57,18 +57,22 @@ class ObjCollection extends ObjMedia{
 }
 
 class ObjVideo extends ObjMedia{
-    href="";
-    link="";
+    href="";//访问地址
+    link="";//外站链接
 
-    timePlayback=false;
+    timePlayback=0;
     volume=1;//0-1
-    played=false;
+    played=false; //至少完整播放过一遍
     isNow=false;
     constructor(inData){
         super(inData);
 
     }
-
+    // 重置播放记录:
+    resetPlay(){
+        this.played=false;
+        this.timePlayback=0;
+    }
     eChangePlayStatus(e){
         
     }
@@ -80,44 +84,161 @@ class ArrPlaylist extends Array{
     id=false;
     name="";
 	
-	findByName(inName){
-
+    __isSingle=false;
+    __isRandom=false;
+    __isLoop=false;
+    findBy(key,value){ return this.find(v=>(v[key]==value));}
+	findByTitle(inTitle){ return this.findBy("title",inTitle); }
+	findBySrc(inSrc){return this.findBy("src",inSrc);}
+    // 移动一个序号
+    getIdxShift(direction=1){
+        direction=direction == 1 ? 1 : -1;
+        // 确定各种设置，确实播放完毕
+        if(this.isEnd)return false;
+        let idxShift=this.idxNow;
+        if(this.isRandom){
+            idxShift=this.idxRandom;
+        }else if(!this.isSingle){ // 循环或顺序播放：下一个
+            idxShift = (this.idxNow+ (this.length+direction) ) % this.length;
+        }
+        // 只有一个且循环 || (循环&&isSingle)
+        if(this.idxNow==idxShift){
+            // 重置播放时间
+            this[idxShift].resetPlay();
+        }        
+        return idxShift;
     }
-	findBySrc(inSrc){
-
-    }
-	prev(){
-
-    }
-	next(){
-
-    }
-    constructor(id){
+    
+	get prev(){return this.idxPrev && this[this.idxPrev] ? this[this.idxPrev] : false};
+    get idxPrev(){return this.getIdxShift(-1)}
+	get next(){return this.idxNext && this[this.idxNext] ? this[this.idxNext] : false};
+    get idxNext(){return this.getIdxShift(1)}
+    // 第一个参数是id：属于谁
+    // 第二个参数是初始化用的数组
+    constructor(id,inDataObject=[]){
         super();
         this.id=id;
         // 检查服务器是否有文件记录
         // pageData.navigation = await this.service.uploadFiles.cacheJSON(`${(process.cwd() + '/app/public')}/cache/objNavigation.json`,{tar:this,fun:ctx.helper.reqJsonData, params:['contentCategory/getList', payload] },true,isUpdateAfter);
-
+        // this.list=inList;
+        // inList.forEach(video=>{
+        //     this.push(new ObjVideo(video))
+        // })
     }
-	get now(){ return false; }
-	
-	get isSingle(){}
-	get isLoop(){}
-    get isRandom(){}
+    // 当前视频以及信息{idx,video}
+	get idxNow(){
+        let idx=this.findIndex((v,idx,arr)=>{
+            return v.isNow;
+        })
+        return idx!=-1 ? idx : 0;
+    }
+	get now(){
+        return this[this.idxNow];
+    }
+    // 强制选择某一个
+    set now(vidoe){
+        let videoFound=false;
+        for( k in video){
+            videoFound=this.findBy(k,video[k]);
+            if(videoFound)break
+        }
+        if(videoFound){
+            // // 因为循环忽略played,所以如果不是循环
+            // if(!this.isLoop || this.isSingle) videoFound.resetPlay();
+            // if(this.isRandom && videoFound.played)
+            videoFound.resetPlay();
+            videoFound.isNow=true;
+        }
+    }
+    // 随机序号
+    get idxRandom(){
+        let idxRandom=false;
+        // 优先没有播放记录的
+        let listNeverPlayed=this.filter((v,idx,arr)=>(v.timePlayback==0))
+        if(listNeverPlayed.length>=1)idxRandom=Math.round(Math.random()*listNeverPlayed.length-1);
+        else{
+            let listNeverFinished=this.filter((v,idx,arr)=>(!v.played))
+            if(listNeverFinished.length>=1)idxRandom=Math.round(Math.random()*listNeverFinished.length-1);
+            else if(this.isLoop && this.length>=1)idxRandom=Math.round(Math.random()*this.length-1);
+        }
+        return idxRandom;
+    }
+    // 播放列表结束:非空列表(循环：false ：（不循环=顺序播放最后一个:随机=所有都完整播放过)
+    get isEnd(){
+        let isEnd=this.isLast;
+        // 随机的不考虑是否列表最后,而是计算是否都播放完成；
+        if(this.isRandom){
+            let videoNeverFinished=this.find(v=>(v.played==false));
+            isEnd=videoNeverFinished ? false : true;
+        }
+        return isEnd;
+    }
+    // 播放列表结尾？
+    get isLast(){
+        let isEmpty= this.length==0;
+        let isLast= this.length==this.idxNow+1;
+        if(isEmpty){
+            isLast=true;
+        }else{//列表有内容
+            // 循环就没有结束
+            if(this.isLoop)isLast=false;
+        }
+        return isLast;
+    }
+	get isSingle(){return this.__isSingle}
+    set isSingle(v){
+        // 单个循环和random互斥
+        this.__isSingle=v;
+        if(v)this.isRandom=false;
+    }
+    get isRandom(){return this.__isRandom}
+    set isRandom(v){
+        // 单个循环和random互斥
+        this.__isRandom=v;
+        if(v)this.isSingle=false;
+    }
+	get isLoop(){return this.__isSingle;}
+    set isLoop(v){this.__isLoop=v;}
     get json(){
+
+        return JSON.stringify(this.obj)
+    }
+    get obj(){
+        const data=this;
         let obj={
             list:JSON.parse(JSON.stringify(this)),
 
-            id:this.id,
-            name:this.name,
+            id:data.id,
+            name:data.name,
             // 播放状态相关
-            now:this.naow,
-            isSingle:this.isSingle,
-            isLoop:this.isLoop,
-            isRandom:this.isRandom,
+            // now:data.now,
+            isSingle:data.isSingle,
+            isLoop:data.isLoop,
+            isRandom:data.isRandom,
         }
-        return JSON.stringify(obj)
+        return obj      
     }
+    set obj(v){
+        const data=v;
+        let obj={
+            id:data.id,
+            name:data.name,
+            // 播放状态相关
+            // now:data.now,
+            isSingle:data.isSingle,
+            isLoop:data.isLoop,
+            isRandom:data.isRandom,
+        }
+        Object.assign(this,obj);
+        // this.list=data.list;
+        this.splice(0,this.length,...data.list.map(video=>(new ObjVideo(video))));
+    }
+    // set list(inList){
+
+    //     debugger;
+    //     inList=inList || [];
+    //     this.splice(0,this.length,...inList.map(video=>(new ObjVideo(video))));
+    // }
 }
 
 // module.exports = {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection};

@@ -44,7 +44,7 @@ class UserService extends Service {
         return path;
     }
     get pathJSONHistory(){
-        let path=this.service.files.joinPublic(this.pathRelativeJSONHistory);
+        let path=this.app.files.joinPublic(this.pathRelativeJSONHistory);
         return path;
     }
     // // 如果成功获取，就保存到搜索历史
@@ -59,7 +59,7 @@ class UserService extends Service {
     async getHistory(name="amber"){
         let history = new History(name);
 
-        if(this.service.files.existsSync(this.pathRelativeJSONHistory)){
+        if(this.app.files.existsSync(this.pathRelativeJSONHistory)){
             let dataHistory = JSON.parse(fs.readFileSync(this.pathJSONHistory, 'utf-8'));
             history.update(dataHistory);
         }
