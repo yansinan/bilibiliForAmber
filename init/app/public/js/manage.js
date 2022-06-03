@@ -1,62 +1,19 @@
 //<script type="module">
 import {WSKeepAliveClient,WSMsg,WSDuplexAliveClient} from './WSKeepAliveClient.js';
+import {WSPlayerClient,WSMediaCenter} from './WSPlayerClient.js';
 //window.dictCameras=Camera.dictCameras;
 const MY_ID="dr";
 const MY_ROLE="parent";
-class WSVideoPlayTimeManager extends WSDuplexAliveClient{
-    static initWebsocket(){
-        super.initWebsocket(`ws://${window.location.host}`,MY_ROLE,MY_ID);
-        const self=WSVideoPlayTimeManager;
-        // 本客户端连接服务器成功
-        self.addEventListener("WEBSOCKET_CONNECTED",(e)=>{
-            // // 初次链接获取服务器上的播放列表
-            // const jsonToSend=WSMsg.jsonTo(MY_ID,"video",{
-            //     command:"getPlaylist",
-            // })
-            // if(ws.readyState==1)ws.send(jsonToSend);
-        })
-        // 有其他客户端接入
-        self.addEventListener("CLIENT_CREATE",(e)=>{
-            let client=e.detail.client;
-            // 播放端
-            if(client.role=="video"){
-                debugger;
-            }
-            // 服务器端
-            if(client.id=="server"){
-                let {listClients,objPlaylist,listFavorites}=client.status;
-                // 收到服务器返回的播放列表
-                client.addEventListener("SERVER_RETURN_PLAYLIST",(e)=>{
-                    const ws=self.ws;
-                    // 服务器上的播放列表
-                    let dataPlaylist=e.detail.data;
-                    // debugger
-                })
-                client.addEventListener("SERVER_RETURN_FAVORITES",(e)=>{
-                    const ws=self.ws;
-                    // 服务器上的播放列表
-                    let listFavorites=e.detail.data;
-                    debugger
-                })
-            }
-
-            // const $camera=new $Camera(camera);
-            // $camera.addEventListener('CAMERA_IMAGE_CHANGE', (e)=>{
-            //     window.lazyLoadInstance.update();
-            // })
-            // $camera.addEventListener('CAMERA_NOTICE', (e)=>{
-            //     let msg=e.detail
-            //     let bsToast = bootstrap.Toast.getOrCreateInstance(window.$bsToast)
-            //     $bsToast.querySelector(".toast-body").innerHTML=msg;
-            //     bsToast.show();
-            // })
-        })
-
+// 用于与服务器通信：处理信息，发布命令
+class WSVideoPlayTimeManager extends WSMediaCenter{
+    static initWebsocket(MY_ID){
+        super.initWebsocket(MY_ROLE,MY_ID) 
     }
 
 }
+nunjucks.configure('/public', { autoescape: true });
 // 初始化
-WSVideoPlayTimeManager.initWebsocket();
+WSVideoPlayTimeManager.initWebsocket(MY_ID);
 
 
 

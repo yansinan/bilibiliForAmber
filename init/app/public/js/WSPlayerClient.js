@@ -116,3 +116,69 @@ export class WSPlayerClient extends WSDuplexAliveClient{
         return client
     }
 }
+// require window,nunjucks,bootstrap
+// window.$playlist
+// 主要功能：playlist 收藏夹 当前播放视频
+export class WSMediaCenter extends WSPlayerClient{
+    static initWebsocket(MY_ROLE,MY_ID){
+        super.initWebsocket(MY_ROLE,MY_ID)        
+        // 此二监听放此处才能在服务器初次发送status时接收到事件；
+        // this.addEventListener("UPDATE_PLAYLIST",this.eUpdatePlaylist)
+        // this.addEventListener("UPDATE_FAVORITES",this.eUpdateFavorites)
+        // this.addEventListener("UPDATE_VIDEO",this.eUpdateVideo)
+    }
+
+    // // // 播放列表更新
+    static set playlist(v){
+        super.playlist=v;
+        // this==WSVideoPlayTimeManager
+        const that=this;
+        console.debug("[WSVideoPlayTimeManager]<playlist>{playlist.idxNow==}",that.__playlist.idxNow);
+        // nunjucks渲染播放列表dom
+        var strDomPlaylist = nunjucks.render('/templates/playlist.nj', { playlist: that.__playlist });
+        let domToAppend=document.createRange().createContextualFragment(strDomPlaylist);
+        // 添加到document
+        const $containerPlaylist=window.$playlist.querySelector(".offcanvas-body");
+        $containerPlaylist.replaceChildren(domToAppend)
+        // 控制显示offcanvas
+        const bOffcanvasPlaylist=bootstrap.Offcanvas.getOrCreateInstance(window.$playlist)
+        bOffcanvasPlaylist.show();
+        setTimeout(()=>{
+            bOffcanvasPlaylist.hide();
+        },1500)
+    }
+
+
+    // 播放器中的视频信息有更新
+    static set objVideo(v){
+        // this==WSVideoPlayer
+        // 空播放器
+        if(v.src){
+            // 变成了了新视频
+            if(!this.__objVideo || v.src!=this.__objVideo.src)this.controller.load(v);
+        }else debugger;
+
+        super.objVideo=v;
+    }
+
+    // // 收藏夹更新
+    // // 注意：此函数中的this=WebSocketKeepAlive，不能用
+    // static eUpdateFavorites(e){
+    //     // const that=WSVideoPlayer;
+    //     // debugger;
+    // }
+    // // // 播放列表更新
+    // // // 注意：此函数中的this=WebSocketKeepAlive，不能用
+    // // static eUpdatePlaylist(e){
+    // //     const that=WSVideoPlayer;
+    // // }
+    // // 本地播放列表发生了变化
+    // static eStatusPlaylistChanged(e){
+    // }
+    // // 当前播放视频有变化
+    // // this==WSKeepAliveClient
+    // static eUpdateVideo(e){
+    //     const objVideoNow=e.detail;
+    //     // WSVideoPlayer有controller
+    // }
+}
