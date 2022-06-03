@@ -50,7 +50,7 @@
             </div>
 
         </div>
-        <div id="$playlist" class="offcanvas offcanvas-end" tabindex="-1" aria-labelledby="offcanvasRightLabel">
+        <div id="$playlist" class="playlist offcanvas offcanvas-end" tabindex="-1" aria-labelledby="offcanvasRightLabel">
             <div class="offcanvas-header"></div>
             <div class="offcanvas-body">
                 ...

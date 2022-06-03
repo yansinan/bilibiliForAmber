@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-02 11:37:37
+ * @Last Modified time: 2022-06-02 23:26:46
  */
 'use strict';
 const url = require("url");
@@ -185,15 +185,20 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
   }
 
   // 播放器端同步触发事件到服务器
+  //"playing" //当播放准备开始时(之前被暂停或者由于数据缺乏被暂缓)被触发
+  //"play" //当 paused 属性由 true 转换为 false 时触发 play 事件，事件触发原因一般为 play() 方法调用，或者 autoplay 标签设置。
+  //"pause" //媒体进入暂停状态，最常见的是通过pause()方法来触发。 当pause() 触发时pause状态只改变1次，并且媒体的pause变成 true。
+  //"ended" //达到了媒体的未尾或者没有更多可用的数据，将会引发一个ended事件
+  //"volumechange"  
+  //"loadeddata"  //the frame at the current playback position of the media has finished loading; often the first frame
+
   eStatusClientPlayer(e){
     const {wsWrapper,app,ws,manager}=this.helperConst(this);
     const event=e.data.event || e.event;
     // 要发给客户端命令？
     const res={
       event:false,
-      data:{
-        objPlaylist:manager.obj,//播放列表
-      },
+      data:{},
       target:""
     }
     const srcClientPlayerNow=e.data.src;
@@ -218,19 +223,23 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
       console.log(`[SERVER]<${event}>===>before`,videoClientPlayerNow.src,manager.now);
     }
     // 视频正在播放
-    if(event=="playing" || event=="pause" || event=="play"){
+    if(event=="playing" || event=="pause" || event=="play" || event=="loadeddata"){
       // 通知其他人
       // console.log(`[SERVER]<${event}>===>before`,videoClientPlayerNow.src,manager.now);
       // videoClientPlayerNow.isNow=true;
       manager.now=videoClientPlayerNow; //只改变了__idxNow 和 played=false
       // console.log(`[SERVER]<${event}>===>after`,videoClientPlayerNow.src,manager.now);
-
+      //当播放准备开始时(之前被暂停或者由于数据缺乏被暂缓)被触发
+      if(event=="loadeddata")res.event="UPDATE_STATUS";
+      // 添加到结果
+      res.data.objVideo=videoClientPlayerNow;
+      res.data.objPlaylist=manager.obj;//播放列表
     }
     if(res.event){
       ws.send(WSMsg.jsonTo("server",wsWrapper.id,res.data,res.event),{isBinary:false,fin:true},(e)=>{
         // e==undefined
         // console.log(`[SERVER] Want <${res.event}> to ${ws.wrapper.id}:`)
-        console.log(`[SERVER] Want <${res.data.objVideo.src}> to ${ws.wrapper.id}:`)
+        console.log(`[SERVER] Want <${res.data.objVideo && res.data.objVideo.src}> to ${ws.wrapper.id}:`)
       });//data可以是对象或者json字符串
     }
   }

@@ -70,6 +70,7 @@ export class ControllerPlayer extends EventTarget{
         $p.addEventListener("pause",dispatchStatusPlayer);//媒体进入暂停状态，最常见的是通过pause()方法来触发。 当pause() 触发时pause状态只改变1次，并且媒体的pause变成 true。
         $p.addEventListener("ended",dispatchStatusPlayer);//达到了媒体的未尾或者没有更多可用的数据，将会引发一个ended事件
         $p.addEventListener("volumechange",dispatchStatusPlayer);
+        $p.addEventListener("loadeddata",dispatchStatusPlayer); //the frame at the current playback position of the media has finished loading; often the first frame
 
         // 统一输出播放器状态的变化:这里的this是$player
         function dispatchStatusPlayer(e){

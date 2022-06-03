@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:53:48 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-02 11:18:45
+ * @Last Modified time: 2022-06-02 22:46:24
  */
 
 class ObjMedia{
@@ -134,6 +134,10 @@ class ArrPlaylist extends Array{
         // return idx!=-1 ? idx : 0;
         return this.__idxNow==-1 ? 0 : this.__idxNow;
     }
+    set idxNow(idx){
+        let video=this[idx]
+        if(video)this.now=this[idx];
+    }
 	get now(){
         return this[this.idxNow];
     }
@@ -209,7 +213,6 @@ class ArrPlaylist extends Array{
 	get isLoop(){return this.__isSingle;}
     set isLoop(v){this.__isLoop=v;}
     get json(){
-
         return JSON.stringify(this.obj)
     }
     get obj(){
@@ -219,6 +222,8 @@ class ArrPlaylist extends Array{
 
             id:data.id,
             name:data.name,
+            idxNow:data.idxNow,
+            
             // 播放状态相关
             // now:data.now,
             isSingle:data.isSingle,
@@ -231,7 +236,7 @@ class ArrPlaylist extends Array{
         const data=v;
         let obj={
             id:data.id,
-            name:data.name,
+            name:data.name,            
             // 播放状态相关
             // now:data.now,
             isSingle:data.isSingle,
@@ -239,6 +244,7 @@ class ArrPlaylist extends Array{
             isRandom:data.isRandom,
         }
         Object.assign(this,obj);
+        this.idxNow=data.idxNow;
         // this.list=data.list;
         this.splice(0,this.length,...data.list.map(video=>(new ObjVideo(video))));
     }

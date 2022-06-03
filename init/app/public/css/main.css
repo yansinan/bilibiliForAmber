@@ -5,7 +5,13 @@ body{
 .player .centeredVideo{
     width:100%;
 }
+/* 播放列表 */
+.playlist {
 
+}
+.playlist .offcanvas-body .list.videos .item.now{
+    border:1px solid var(--bs-primary);
+}
 /* 收藏夹 */
 .favorites{
     display: flex;

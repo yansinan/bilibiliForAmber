@@ -1,9 +1,9 @@
 {% from "components/CardVideo.nj" import CardVideo %}
 
-{% macro ListVideos(listVideos,class="") %}
+{% macro ListVideos(listVideos,class="",idxNow=-1) %}
     <ul class="list videos {{class}}">
         {%for video in listVideos%}
-        <li class="item" onclick="eClickVideo(video.src)">
+        <li class="item {{'now' if loop.index0==idxNow and idxNow!=-1 else ''}}" onclick="eClickVideo(video.src)" data-idx="{{loop.index0}}">
             {{CardVideo(video)}}
         </li>
         {%endfor%}

@@ -45,20 +45,29 @@ class WSVideoPlayer extends WSPlayerClient{
         super.playlist=v;
         // this==WSVideoPlayer
         const that=this;
-        
+        console.debug("[WSVideoPlayer]<playlist>{playlist.idxNow==}",that.__playlist.idxNow);
+        // nunjucks渲染播放列表dom
         var strDomPlaylist = nunjucks.render('/templates/playlist.nj', { playlist: that.__playlist });
         let domToAppend=document.createRange().createContextualFragment(strDomPlaylist);
-        
+        // 添加到document
         const $containerPlaylist=window.$playlist.querySelector(".offcanvas-body");
         $containerPlaylist.replaceChildren(domToAppend)
-
+        // 控制显示offcanvas
         const bOffcanvasPlaylist=bootstrap.Offcanvas.getOrCreateInstance(window.$playlist)
         bOffcanvasPlaylist.show();
+        setTimeout(()=>{
+            bOffcanvasPlaylist.hide();
+        },1500)
     }
     static set objVideo(v){
-        super.objVideo=v;
         // this==WSVideoPlayer
-        this.controller.load(v);
+        // 空播放器
+        if(v.src){
+            // 变成了了新视频
+            if(!this.__objVideo || v.src!=this.__objVideo.src)this.controller.load(v);
+        }else debugger;
+
+        super.objVideo=v;
     }
     // // 播放列表更新
     // // 注意：此函数中的this=WebSocketKeepAlive，不能用

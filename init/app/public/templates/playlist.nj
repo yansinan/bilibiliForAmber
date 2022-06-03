@@ -2,4 +2,4 @@
 {% from "components/ListVideos.nj" import ListVideos %}
 {# / 是nunjucks.configuration 定义的根目录 #}
 {# 可以用 /ListVideos.nj ListVideos.nj / components/ListVideos.nj 不能用相对文件夹 . ..  #}
-{{ListVideos(playlist.list,"cover")}} 
+{{ListVideos(playlist.list,"cover",playlist.idxNow)}} 
