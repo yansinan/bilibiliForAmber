@@ -1,7 +1,7 @@
 /* eslint valid-jsdoc: "off" */
 
 'use strict';
-
+const path = require('path');
 /**
  * @param {Egg.EggAppInfo} appInfo app info
  */
@@ -29,6 +29,11 @@ module.exports = appInfo => {
         '.html': 'nunjucks',
         '.nj': 'nunjucks',
       },
+      root: [
+        path.join(appInfo.baseDir, 'app/view'),
+        path.join(appInfo.baseDir, 'app/public'),
+        path.join(appInfo.baseDir, 'app/public/components'),
+      ].join(','),
     },
   };
 

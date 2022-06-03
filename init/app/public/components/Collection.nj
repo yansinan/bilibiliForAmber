@@ -1,5 +1,5 @@
-{% from "./CardVideo.nj" import CardVideo %}
-{% from "./ListVideos.nj" import ListVideos %}
+{% from "components/CardVideo.nj" import CardVideo %}
+{% from "components/ListVideos.nj" import ListVideos %}
 
 
 

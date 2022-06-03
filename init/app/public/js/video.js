@@ -10,7 +10,7 @@ class WSVideoPlayer extends WSPlayerClient{
         // this.addEventListener("UPDATE_PLAYLIST",this.eUpdatePlaylist)
         this.addEventListener("UPDATE_FAVORITES",this.eUpdateFavorites)
         // this.addEventListener("UPDATE_VIDEO",this.eUpdateVideo)
-
+ 
     }
     // 用于命令同步的控制器
     static __controller=false;//ControllerPlayer()
@@ -45,6 +45,15 @@ class WSVideoPlayer extends WSPlayerClient{
         super.playlist=v;
         // this==WSVideoPlayer
         const that=this;
+        
+        var strDomPlaylist = nunjucks.render('/templates/playlist.nj', { playlist: that.__playlist });
+        let domToAppend=document.createRange().createContextualFragment(strDomPlaylist);
+        
+        const $containerPlaylist=window.$playlist.querySelector(".offcanvas-body");
+        $containerPlaylist.replaceChildren(domToAppend)
+
+        const bOffcanvasPlaylist=bootstrap.Offcanvas.getOrCreateInstance(window.$playlist)
+        bOffcanvasPlaylist.show();
     }
     static set objVideo(v){
         super.objVideo=v;
@@ -91,6 +100,7 @@ class WSVideoPlayer extends WSPlayerClient{
 
     
 }
+nunjucks.configure('/public', { autoescape: true });
 // 初始化
 WSVideoPlayer.initWebsocket(MY_ID);
 

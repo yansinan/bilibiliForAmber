@@ -1,4 +1,4 @@
-{% from "./components/Collection.nj" import Collection %}
+{% from "components/Collection.nj" import Collection %}
 
 <div class="favorites" style="">
     {%for collection in listFavorites%}
