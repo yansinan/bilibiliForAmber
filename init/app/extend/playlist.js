@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:53:48 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-02 22:36:50
+ * @Last Modified time: 2022-06-03 01:26:37
  */
 'use strict';
 const url = require("url");
@@ -91,6 +91,11 @@ class ObjVideo extends ObjMedia{
 
 
 class ArrPlaylist extends Array{
+    static init(id,inDataObject=[]){
+        const arr=new this();
+        arr.id=id;        
+        arr.load();
+    }
     id=false;
     name="";
 	__idxNow=0;
@@ -119,23 +124,13 @@ class ArrPlaylist extends Array{
         }        
         return idxShift;
     }
-    
+    // 保存，读取
+    save(){}
+    load(){}
 	get prev(){return this.idxPrev && this[this.idxPrev] ? this[this.idxPrev] : false};
     get idxPrev(){return this.getIdxShift(-1)}
 	get next(){return this.idxNext && this[this.idxNext] ? this[this.idxNext] : false};
     get idxNext(){return this.getIdxShift(1)}
-    // 第一个参数是id：属于谁
-    // 第二个参数是初始化用的数组
-    constructor(id,inDataObject=[]){
-        super();
-        this.id=id;
-        // 检查服务器是否有文件记录
-        // pageData.navigation = await this.service.uploadFiles.cacheJSON(`${(process.cwd() + '/app/public')}/cache/objNavigation.json`,{tar:this,fun:ctx.helper.reqJsonData, params:['contentCategory/getList', payload] },true,isUpdateAfter);
-        // this.list=inList;
-        // inList.forEach(video=>{
-        //     this.push(new ObjVideo(video))
-        // })
-    }
     // 当前视频以及信息{idx,video}
 	get idxNow(){
         // let idx=this.findIndex((v,idx,arr)=>{
@@ -170,6 +165,8 @@ class ArrPlaylist extends Array{
             // videoFound.resetPlay();
             // videoFound.isNow=true;
             videoFound.played=false;
+            // 判断是否有变化，有变化则保存playlist
+            if(this.__idxNow!=idxFound)this.save();
             this.__idxNow=idxFound;
         }else debugger //不在播放列表，应该添加到播放列表？
     }
@@ -254,9 +251,10 @@ class ArrPlaylist extends Array{
             isRandom:data.isRandom,
         }
         Object.assign(this,obj);
-        this.idxNow=data.idxNow;
         // this.list=data.list;
         this.splice(0,this.length,...data.list.map(video=>(new ObjVideo(video))));
+        if(this[this.__idxNow])this.__idxNow=data.idxNow;
+        else debugger;
     }
     // set list(inList){
 

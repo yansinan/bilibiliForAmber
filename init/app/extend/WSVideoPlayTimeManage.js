@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-02 23:26:46
+ * @Last Modified time: 2022-06-03 01:30:29
  */
 'use strict';
 const url = require("url");
@@ -29,24 +29,9 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     // const {app}=wsWrapper;
 
     // 服务器初始化播放列表
-    // 优先使用app中的对象 TODO：针对单用户模式，将来需要修改
-    if(!app.playManager){
       // 如果app中没有列表，初始化一个播放列表：
-      let dataPlaylist = {
-        id:wsWrapper.id,
-      }
-      app.playManager = new ControllerPlaylistServer(dataPlaylist.id);
-      // 其次查找缓存，缓存没有则创建空列表
-      let pathPlaylist=`/data/${wsWrapper.id}-${wsWrapper.id}/playlist.json`
-      // 因为不能获取service和helper所以手动加载;
-      const {files}=app;
-      if(files.existsSync(pathPlaylist)){
-          // 如果有数据，则更新给对象;
-          dataPlaylist = JSON.parse(fs.readFileSync(pathPlaylist, 'utf-8'));
-          app.playManager.update(dataPlaylist);
-      }
-    }
-
+    // 优先使用app中的对象 TODO：针对单用户模式，将来需要修改
+    if(!app.playManager)app.playManager = ControllerPlaylistServer.init(app,wsWrapper.id);
   }
   static eConnected(ws,req){  //在connection事件中，回调函数会传入一个WebSocket的实例，表示这个WebSocket连接。
     // const ip = req.connection.remoteAddress;

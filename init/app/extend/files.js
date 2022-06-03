@@ -36,11 +36,30 @@ module.exports = {
         const console=this.logger;
         let pathFile=this.joinPublic(urlFile)
         let folder=path.dirname(pathFile);
-        if (!fs.existsSync(folder)) {
+        const objPath=this.checkPathSync(urlFile);
+        if(objPath.isFileExist)return objPath.url//`${app.config.static}/${uploadForder}/${nameServerFile}`;
+        else return false;
+    },
+    // 检查文件，无论是否存在都创建文件夹
+    // example:urlFile="/cache/xxx.json"
+    // 返回：{url,path} || false
+    checkPathSync(pathRelativeToPublic){
+        // let url=this.existsSync(pathRelativeToPublic);
+        let pathFile=this.joinPublic(pathRelativeToPublic)
+        let folder=path.dirname(pathFile);
+        let url=path.join(this.config.static.prefix,pathRelativeToPublic);
+        let isFolderExist=fs.existsSync(folder);
+        if (!isFolderExist) {
             fs.mkdirSync(folder,{recursive: true});
         }
-        if(fs.existsSync(pathFile))return path.join(this.config.static.prefix,urlFile)//`${app.config.static}/${uploadForder}/${nameServerFile}`;
-        else return false;
+        let isFileExist=fs.existsSync(pathFile);
+        return{
+            url:url,
+            pathFile:pathFile,
+            pathFolder:folder,
+            isFileExist,
+            isFolderExist,
+        }
     },
     joinPublic(...params){return path.join(this.publicDir,...params)},
     get publicDir(){return (process.cwd() + '/app/public');},
