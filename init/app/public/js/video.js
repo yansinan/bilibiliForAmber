@@ -11,20 +11,16 @@ class WSVideoPlayer extends WSMediaCenter{
 
     // 主要功能：播放器播放控制和反馈
     static get $player(){return window.videoElement};
-    // 用于命令同步的控制器
-    static __controller=false;//ControllerPlayer()
     static get controller(){
+        const controller=super.controller
         const that=this;
-        // 初始化一个播放列表
-        if(!that.__controller){
-            that.__controller=new ControllerPlayer(that.$player);
-            // 给controller添加监听
-            // that.__controller.addEventListener("STATUS_LIST",that.eStatusPlaylistChanged)
-            that.__controller.addEventListener("STATUS_VIDEO",that.eStatusVideoChanged)
-            // that.__controller.addEventListener("STATUS_TIMER",that.e)
-            // that.__controller.addEventListener("STATUS_RESTING",that.e)
-            // that.__controller.addEventListener("REQUEST_COMMAND",that.eRequestServerPlayer)
-        }
+        // 给controller添加监听
+        // that.__controller.addEventListener("STATUS_LIST",that.eStatusPlaylistChanged)
+        controller && controller.addEventListener("STATUS_VIDEO",that.eStatusVideoChanged)
+        // that.__controller.addEventListener("STATUS_TIMER",that.e)
+        // that.__controller.addEventListener("STATUS_RESTING",that.e)
+        // that.__controller.addEventListener("REQUEST_COMMAND",that.eRequestServerPlayer)
+
         return that.__controller
     }; 
 

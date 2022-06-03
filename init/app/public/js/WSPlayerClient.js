@@ -1,5 +1,5 @@
 import {WSKeepAliveClient,WSMsg,WSDuplexAliveClient} from './WSKeepAliveClient.js';
-
+import {ControllerPlayer} from './ControllerPlayer.js';
 
 export class WSPlayerClient extends WSDuplexAliveClient{
     
@@ -149,14 +149,34 @@ export class WSMediaCenter extends WSPlayerClient{
     }
 
 
+    // 主要功能：播放器播放控制和反馈
+    static get $player(){return document};
+    // 用于命令同步的控制器
+    static __controller=false;//ControllerPlayer()
+    static get controller(){
+        const that=this;
+        // 初始化一个播放列表
+        if(!that.__controller){
+            that.__controller=new ControllerPlayer(that.$player);
+            // 给controller添加监听
+            // that.__controller.addEventListener("STATUS_LIST",that.eStatusPlaylistChanged)
+            // that.__controller.addEventListener("STATUS_VIDEO",that.eStatusVideoChanged)
+            // that.__controller.addEventListener("STATUS_TIMER",that.e)
+            // that.__controller.addEventListener("STATUS_RESTING",that.e)
+            // that.__controller.addEventListener("REQUEST_COMMAND",that.eRequestServerPlayer)
+        }
+        return that.__controller
+    }; 
     // 播放器中的视频信息有更新
     static set objVideo(v){
         // this==WSVideoPlayer
         // 空播放器
-        if(v.src){
+        if(v && v.src && this.controller.load){
             // 变成了了新视频
-            if(!this.__objVideo || v.src!=this.__objVideo.src)this.controller.load(v);
-        }else debugger;
+            if(!this.__objVideo || v.src!=this.__objVideo.src && this.controller.load)this.controller.load(v);
+        }else {
+            console.error("[WSMediaCenter]<objVideo>更新时出错",v && v.src,this.controller)
+        };
 
         super.objVideo=v;
     }

@@ -1,6 +1,7 @@
 //<script type="module">
 import {WSKeepAliveClient,WSMsg,WSDuplexAliveClient} from './WSKeepAliveClient.js';
 import {WSPlayerClient,WSMediaCenter} from './WSPlayerClient.js';
+import {ControllerPlayer} from './ControllerPlayer.js';
 //window.dictCameras=Camera.dictCameras;
 const MY_ID="dr";
 const MY_ROLE="parent";
@@ -10,6 +11,11 @@ class WSVideoPlayTimeManager extends WSMediaCenter{
         super.initWebsocket(MY_ROLE,MY_ID) 
     }
 
+    static get controller(){
+        const controller=super.controller
+        const that=this;
+        return controller;
+    }; 
 }
 nunjucks.configure('/public', { autoescape: true });
 // 初始化

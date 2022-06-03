@@ -47,11 +47,16 @@ export class ControllerPlayer extends EventTarget{
     //播放控制
     load(objMedia){
         if(!objMedia)debugger
-        this.$player.src=objMedia.src;
-        this.$player.load();
-        if(objMedia.autoplay)this.play();
+        if(this.$player.load){
+            this.$player.src=objMedia.src;
+            this.$player.load();
+            if(objMedia.autoplay)return this.play();
+            return true;
+        }
+        return false
     }
     play(){
+        if(!this.$player.play)return false;
         this.$player.play().then(res=>{
             console.log(`[ControllerPlayer]$player is played`)
         }).catch(e=>{
