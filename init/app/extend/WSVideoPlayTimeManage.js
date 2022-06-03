@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-03 04:16:42
+ * @Last Modified time: 2022-06-03 05:55:20
  */
 'use strict';
 const url = require("url");
@@ -223,15 +223,14 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
       res.data.objVideo=videoClientPlayerNow;
       res.data.objPlaylist=manager.obj;//播放列表
     }
+    const objDataToSend=WSMsg.msgTo("server",res.target,res.data,res.event);
     if(res.event){
       if(res.target!="*"){
-        ws.send(WSMsg.jsonTo("server",res.target,res.data,res.event),{isBinary:false,fin:true},(e)=>{
+        wsWrapper.sendTo(res.target,objDataToSend,{isBinary:false,fin:true},(e)=>{
           // e==undefined
-          // console.log(`[SERVER] Want <${res.event}> to ${ws.wrapper.id}:`)
-          console.log(`[SERVER] Want <${res.data.objVideo && res.data.objVideo.src}> to ${res.target}:`)
-        });//data可以是对象或者json字符串
+          console.log(`[SERVER] Want <${res.event}>(${res.data.objVideo && res.data.objVideo.src}) to ${res.target}:`)
+        })
       }else{
-        const objDataToSend=WSMsg.msgTo("server",res.target,res.data,res.event);
         wsWrapper.broadcastTo("*",objDataToSend,"event",res.event);
 
       }

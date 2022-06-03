@@ -192,9 +192,9 @@ class WSClientWrapper extends events.EventEmitter{
       return {dataSent:data,listClientsSent};
     }
     // 发送给当前客户端
-    send(data){
+    send(data,option={ binary: false ,fin:true},funCallback){
       try{
-        if(this.ws)this.ws && this.ws.send(getString(data));
+        if(this.ws)this.ws.send(getString(data),option,funCallback);
         else {
           throw new Error(`[websocket.send]自身客户端未找到`);
         }
@@ -204,12 +204,12 @@ class WSClientWrapper extends events.EventEmitter{
       }      
     }
     // 发送给指定的用户
-    sendTo(id,data){
+    sendTo(id,data,option={ binary: false ,fin:true},funCallback){
       let wss=WSClientWrapper.wss;
       let wsTarget=[...wss.clients].find(v=>(v.id==id));
 
       try{
-        if(wsTarget)wsTarget.send(getString(data), { binary: false ,fin:true});
+        if(wsTarget)wsTarget.send(getString(data), option,funCallback);
         else {
           throw new Error(`[websocket.sendTo]指定客户端${id}未找到`);
         }
