@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-03 05:55:20
+ * @Last Modified time: 2022-06-03 07:37:54
  */
 'use strict';
 const url = require("url");
@@ -38,22 +38,18 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     let wsWrapper=new WSVideoPlayTimeManage(ws,req);
     wsWrapper.addListener("STATUS_CLIENT_PLAYER",wsWrapper.eStatusClientPlayer)
   }
-  // // 各个客户端播放列表 暂时指向app.playManager
-  // playManager=false;
-  // constructor(inWebsocketClient,initRequest){
-  //   super(inWebsocketClient,initRequest)
-  // }
-  // 消息处理：分为eBinaryMessage  eTextMessage
-  eTextMessage(inMessage,isBinary){
-    const {ws,wsWrapper,message}=super.eTextMessage(inMessage,isBinary);
 
-    // 任一方上线，互相通知
-    if(ws.wrapper.role=="parent" || ws.wrapper.role=="video"){
-      // 调整数据,message is Buff
-      let {dataSent,listClientsSent}=wsWrapper.broadcastTo("*",message);
-      console.log(`[SERVER] Received from '${ws.wrapper.id}.${ws.wrapper.role}':`,JSON.parse(dataSent).data,`,to cliets:[${listClientsSent.map(v=>(v.id)).join(",")}]`)
-    }
-  }
+  // // 消息处理：分为eBinaryMessage  eTextMessage
+  // eTextMessage(inMessage,isBinary){
+  //   const {ws,wsWrapper,message}=super.eTextMessage(inMessage,isBinary);
+
+  //   // 任一方上线，互相通知
+  //   if(ws.wrapper.role=="parent" || ws.wrapper.role=="video"){
+  //     // 调整数据,message is Buff
+  //     let {dataSent,listClientsSent}=wsWrapper.broadcastTo("*",message);
+  //     console.log(`[SERVER] Received from '${ws.wrapper.id}.${ws.wrapper.role}':`,JSON.parse(dataSent).data,`,to cliets:[${listClientsSent.map(v=>(v.id)).join(",")}]`)
+  //   }
+  // }
   // 如果命令是一个存在的功能函数，则执行它；
   checkCommand(inMsg){
     const ws=this.ws;
@@ -90,19 +86,11 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     let resFavorites=this.getFavorites();
     // 获取播放列表
     let resPlaylist=this.getPlaylist();
-    // 如果播放列表空
-    if(app.playManager.length==0 && app.listFavorites ){
-      let listDataFavoritesVideo=[...app.listFavorites[app.listFavorites.length-1].data.list]
-      // app.listFavorites.map(favorite=>{
-      //   listDataFavoritesVideo.push(...favorite.data.list);
-      // })
-      app.playManager.push(...listDataFavoritesVideo);
-    }
 
     // 获取所有客户端状态：
     let listClients=this.getlistRoleMember("*");//返回所有成员列表;
     let listStatusClients=listClients.map(v=>({role:v.role,id:v.id,isAlive:v.isAlive}));
-    console.log(`[WSVideoPlayTimeManage]`,app.listFavorites && app.listFavorites.length,app.playManager && app.playManager.length);
+    // console.log(`[WSVideoPlayTimeManage]`,app.listFavorites && app.listFavorites.length,app.playManager && app.playManager.length);
     // 需要返回数据
     return this.helperReturnEvent({
       listFavorites:resFavorites.data, //收藏夹
@@ -114,6 +102,14 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
   // 播放器端或管理端链接：创建或读取播放列表
   getPlaylist(from){      
     const {wsWrapper,app,ws,manager}=this.helperConst(this);
+    // 如果播放列表空
+    if(app.playManager.length==0 && app.listFavorites ){
+      let listDataFavoritesVideo=[...app.listFavorites[app.listFavorites.length-1].data.list]
+      // app.listFavorites.map(favorite=>{
+      //   listDataFavoritesVideo.push(...favorite.data.list);
+      // })
+      app.playManager.push(...listDataFavoritesVideo);
+    }
     // 需要返回数据
     return this.helperReturnEvent(app.playManager.obj,"SERVER_RETURN_PLAYLIST")
   }
@@ -126,25 +122,29 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     }
     else return {}; //没有数据时返回什么？
   }
-
-  // // 发送播放命令
-  // // play(objVideo)
-  // // pause()
-  // // volume()
-  // // stop()
-  // brodcastPlayerCommand(strFunName,params){
-  //   const wsWrapper=this;
-  //   const {app}=wsWrapper;
-  //   let dataCommand={
-  //     command:strFunName,
-  //     params:params, //ObjMedia
-  //     msg:"服务器发出的播放命令",
+  // // 搜索bvid下的视频清单
+  // getCollection(bvid){
+  //   const {wsWrapper,app,ws,manager}=this.helperConst(this);
+  //   // {
+  //   //   status:200,
+  //   //   data:pageData,
+  //   //   dom:domListVideos,
+  //   // }
+  //   app.curl(`http://wx.z-core.cn:4001/video/list/${bvid}`).then(resBVID=>{
+  //     if(resBVID.status!=200)throw new Error(`videoList接口返回status${resBVID.status}`)
+  //     // 转换成ObjCollection  保存起来
+  //     const objCollection=new ObjCollection(resBVID.data);
+  //     // 替换掉playlist
+  //     app.playManager.list=objCollection.list;
+  //   }).catch(err=>{
+  //     debugger;
+  //     console.error(`[WSVideoPlayTimeManage]<getVideoList>.curl error：`,err)
+  //   })
+  //   // 需要返回数据
+  //   return {
+  //     event:"SERVER_RETURN_PLAYLIST",
+  //     data:app.playManager,
   //   }
-  //   let msg=WSMsg.jsonTo("server","*",dataCommand)
-  //   ws.send(msg,{isBinary:false,fin:true},(e)=>{
-  //     // e==undefined
-  //     console.log(`[SERVER] Send to ${ws.wrapper.id}:${WSMsg.jsonTo("server",wsWrapper.id,res.data,res.event)}`)
-  //   });//data可以是对象或者json字符串     
   // }
   //  // "getPlayerNow"——获取当前视频
   // "setPlayerNow"——请求播放某个视频
@@ -226,7 +226,7 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     const objDataToSend=WSMsg.msgTo("server",res.target,res.data,res.event);
     if(res.event){
       if(res.target!="*"){
-        wsWrapper.sendTo(res.target,objDataToSend,{isBinary:false,fin:true},(e)=>{
+        wsWrapper.send(objDataToSend,{isBinary:false,fin:true},(e)=>{
           // e==undefined
           console.log(`[SERVER] Want <${res.event}>(${res.data.objVideo && res.data.objVideo.src}) to ${res.target}:`)
         })
@@ -236,18 +236,6 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
       }
     }
   }
-  // // 搜索bvid下的视频清单
-  // getVideoList(bvid){
-  //   const wsWrapper=this;
-  //   const {app}=wsWrapper;
-  //   app.curl(`http://wx.z-core.cn:4001/video/list/${bvid}`)
-  //   debugger
-  //   // 需要返回数据
-  //   return {
-  //     event:"SERVER_RETURN_PLAYLIST",
-  //     data:this.playManager,
-  //   }
-  // }
 }
 
   module.exports = {WSVideoPlayTimeManage};
