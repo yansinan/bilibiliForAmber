@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:53:48 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-03 01:26:37
+ * @Last Modified time: 2022-06-03 07:41:28
  */
 'use strict';
 const url = require("url");
@@ -251,17 +251,14 @@ class ArrPlaylist extends Array{
             isRandom:data.isRandom,
         }
         Object.assign(this,obj);
-        // this.list=data.list;
-        this.splice(0,this.length,...data.list.map(video=>(new ObjVideo(video))));
+        this.list=data.list;
         if(this[this.__idxNow])this.__idxNow=data.idxNow;
         else debugger;
     }
-    // set list(inList){
-
-    //     debugger;
-    //     inList=inList || [];
-    //     this.splice(0,this.length,...inList.map(video=>(new ObjVideo(video))));
-    // }
+    set list(inList){
+        inList=inList || [];
+        this.splice(0,this.length,...inList.map(video=>(new ObjVideo(video))));
+    }
 }
 
 
