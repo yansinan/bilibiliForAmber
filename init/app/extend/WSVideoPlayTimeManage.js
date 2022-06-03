@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-03 07:37:54
+ * @Last Modified time: 2022-06-03 08:16:39
  */
 'use strict';
 const url = require("url");
@@ -52,40 +52,33 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
   // }
   // 如果命令是一个存在的功能函数，则执行它；
   checkCommand(inMsg){
-    const ws=this.ws;
-    const wsWrapper=this;
-
+    const {wsWrapper,app,ws,manager}=this.helperConst(this);
     let objFunction=super.checkCommand(inMsg);
     if(objFunction){
       // objFunction.fun(objFunction.params)
-      let res=objFunction.fun.call(this,...(objFunction.params || []));//:TODO错误处理
-      // res.event  res.data
-      // 如果需要返回数据给客户端
-      if(res.event){
-        ws.send(WSMsg.jsonTo("server",wsWrapper.id,res.data,res.event),{isBinary:false,fin:true},(e)=>{
-          // e==undefined
-          console.log(`[SERVER] Replied <${res.event}> to ${ws.wrapper.id}:`)
-        });//data可以是对象或者json字符串
-      }
+      let resFun=objFunction.fun.call(this,...(objFunction.params || []));//:TODO错误处理
+      Promise.resolve(resFun).then(res=> {
+        // res.event  res.data
+        // 如果需要返回数据给客户端
+        if(res.event){
+          wsWrapper.send(WSMsg.jsonTo("server",wsWrapper.id,res.data,res.event),{isBinary:false,fin:true},(e)=>{
+            // e==undefined
+            console.log(`[SERVER] Replied <${res.event}> to ${ws.wrapper.id}:`)
+          });//data可以是对象或者json字符串
+        }
+      })
     }
   }
-  // 服务器根据指令查找客户端触发的事件
-  checkEvent(inMsg){
-    let {isDispatched,isEvent}=super.checkEvent(inMsg);
-    const wsWrapper=this;
-    if(isEvent && wsWrapper.role=="video")isDispatched=this.emit("STATUS_CLIENT_PLAYER",inMsg);
 
-    return {isDispatched,isEvent};
-  }
   // 请求更新各客户端状态:
   // 返回：播放列表，所有客户端id,role是否在线
-  updateStatus(){
+  async updateStatus(){
     const {wsWrapper,app,ws,manager}=this.helperConst(this);
 
     // 获取收藏夹
-    let resFavorites=this.getFavorites();
+    let resFavorites=await this.getFavorites();
     // 获取播放列表
-    let resPlaylist=this.getPlaylist();
+    let resPlaylist=await this.getPlaylist();
 
     // 获取所有客户端状态：
     let listClients=this.getlistRoleMember("*");//返回所有成员列表;
@@ -100,7 +93,7 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     })
   }
   // 播放器端或管理端链接：创建或读取播放列表
-  getPlaylist(from){      
+  async getPlaylist(from){      
     const {wsWrapper,app,ws,manager}=this.helperConst(this);
     // 如果播放列表空
     if(app.playManager.length==0 && app.listFavorites ){
@@ -113,7 +106,7 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     // 需要返回数据
     return this.helperReturnEvent(app.playManager.obj,"SERVER_RETURN_PLAYLIST")
   }
-  getFavorites(name="amber"){
+  async getFavorites(name="amber"){
     const {wsWrapper,app,ws,manager}=this.helperConst(this);
 
     if(app.listFavorites){
@@ -123,7 +116,7 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     else return {}; //没有数据时返回什么？
   }
   // // 搜索bvid下的视频清单
-  // getCollection(bvid){
+  // async getCollection(bvid){
   //   const {wsWrapper,app,ws,manager}=this.helperConst(this);
   //   // {
   //   //   status:200,
@@ -168,7 +161,15 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
       data,
     }
   }
+  // 服务器根据指令查找客户端触发的事件
+  checkEvent(inMsg){
+    let {isDispatched,isEvent}=super.checkEvent(inMsg);
+    const wsWrapper=this;
+    // TODO:这里判断不准确，把所有video的事件都处理到STATUS_CLIENT_PLAYER
+    if(isEvent && wsWrapper.role=="video")isDispatched=this.emit("STATUS_CLIENT_PLAYER",inMsg);
 
+    return {isDispatched,isEvent,strEvent:isEvent};
+  }
   // 播放器端同步触发事件到服务器
   //"playing" //当播放准备开始时(之前被暂停或者由于数据缺乏被暂缓)被触发
   //"play" //当 paused 属性由 true 转换为 false 时触发 play 事件，事件触发原因一般为 play() 方法调用，或者 autoplay 标签设置。
