@@ -9,6 +9,7 @@ const MY_ROLE="parent";
 class WSVideoPlayTimeManager extends WSMediaCenter{
     static initWebsocket(MY_ID){
         super.initWebsocket(MY_ROLE,MY_ID) 
+        return this;
     }
 
     static get controller(){
@@ -19,7 +20,7 @@ class WSVideoPlayTimeManager extends WSMediaCenter{
 }
 nunjucks.configure('/public', { autoescape: true });
 // 初始化
-WSVideoPlayTimeManager.initWebsocket(MY_ID);
+document.ws=WSVideoPlayTimeManager.initWebsocket(MY_ID);
 
 
 

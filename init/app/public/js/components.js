@@ -7,3 +7,7 @@ $listCollection.forEach(v=>{
         $ulVideos.classList.toggle("show");
     })
 })
+
+document.eClickPlayCollection=function (bvid){
+    document.ws && document.ws.command("getCollection",[bvid]);
+}

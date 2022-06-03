@@ -1,6 +1,6 @@
 
 
-{% macro CardVideo(video,class="") %}
+{% macro CardVideo(video,class="",controller="") %}
     <div class="card video {{class}}" style="">
         {% if video.poster %}
         <img src="{{video.poster}}" class="card-img-top" alt="...">
@@ -8,10 +8,6 @@
         <div class="card-body">
             <p class="card-text">{{video.page}} {{video.title}}</p>
         </div>
-        {# 添加&播放按钮 #}
-        <div class="controller">
-            <button id="$bnFavorite" onclick="addFavorite({{video.src}})" type="button" class="btn btn-outline-primary">收藏</button>
-            <button type="button" class="btn btn-outline-primary">播放</button>
-        </div>
+        {{controller | safe }}
     </div>
 {% endmacro %}

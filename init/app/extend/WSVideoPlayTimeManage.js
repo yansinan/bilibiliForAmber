@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-03 08:16:39
+ * @Last Modified time: 2022-06-03 09:21:32
  */
 'use strict';
 const url = require("url");
@@ -66,6 +66,10 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
             console.log(`[SERVER] Replied <${res.event}> to ${ws.wrapper.id}:`)
           });//data可以是对象或者json字符串
         }
+      }).catch(err=>{
+        debugger;
+        console.error(`[WSVideoPlayTimeManage]<checkCommand>.<${inMsg.data.command}>函数执行错误：`,err,objFunction.params);
+        throw new Error(err);  
       })
     }
   }
@@ -116,29 +120,32 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     else return {}; //没有数据时返回什么？
   }
   // // 搜索bvid下的视频清单
-  // async getCollection(bvid){
-  //   const {wsWrapper,app,ws,manager}=this.helperConst(this);
-  //   // {
-  //   //   status:200,
-  //   //   data:pageData,
-  //   //   dom:domListVideos,
-  //   // }
-  //   app.curl(`http://wx.z-core.cn:4001/video/list/${bvid}`).then(resBVID=>{
-  //     if(resBVID.status!=200)throw new Error(`videoList接口返回status${resBVID.status}`)
-  //     // 转换成ObjCollection  保存起来
-  //     const objCollection=new ObjCollection(resBVID.data);
-  //     // 替换掉playlist
-  //     app.playManager.list=objCollection.list;
-  //   }).catch(err=>{
-  //     debugger;
-  //     console.error(`[WSVideoPlayTimeManage]<getVideoList>.curl error：`,err)
-  //   })
-  //   // 需要返回数据
-  //   return {
-  //     event:"SERVER_RETURN_PLAYLIST",
-  //     data:app.playManager,
-  //   }
-  // }
+  async getCollection(bvid){
+    const {wsWrapper,app,ws,manager}=this.helperConst(this);
+    // {
+    //   status:200,
+    //   data:pageData,
+    //   dom:domListVideos,
+    // }
+    try{
+      let resBVID=await app.curl(`http://wx.z-core.cn:4001/video/list/${bvid}`,{
+        dataType: 'json',
+      });
+      if(resBVID.status!=200)throw new Error(`videoList接口返回status${resBVID.status}`)
+
+      // 转换成ObjCollection  TODO:保存起来
+      const objCollection=new ObjCollection(resBVID.data.data.objCollection);
+      // 替换掉playlist
+      app.playManager.list=objCollection.list;
+      // 需要返回数据
+      return this.helperReturnEvent(app.playManager.obj,"SERVER_RETURN_PLAYLIST")
+
+    }catch(err){
+      debugger;
+      console.error(`[WSVideoPlayTimeManage]<getVideoList>.curl error：`,err)
+      throw new Error(err);
+    }
+  }
   //  // "getPlayerNow"——获取当前视频
   // "setPlayerNow"——请求播放某个视频
   // "setPlayerPause"——请求暂停当前视频

@@ -7,6 +7,7 @@ const MY_ID="amber";
 class WSVideoPlayer extends WSMediaCenter{
     static initWebsocket(MY_ID){
         super.initWebsocket("video",MY_ID)
+        return this;
     }
 
     // 主要功能：播放器播放控制和反馈
@@ -45,6 +46,7 @@ class WSVideoPlayer extends WSMediaCenter{
 }
 nunjucks.configure('/public', { autoescape: true });
 // 初始化
-WSVideoPlayer.initWebsocket(MY_ID);
+document.ws=WSVideoPlayer.initWebsocket(MY_ID);
+
 
 //</script>

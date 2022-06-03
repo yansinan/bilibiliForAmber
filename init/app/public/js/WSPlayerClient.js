@@ -66,6 +66,7 @@ export class WSPlayerClient extends WSDuplexAliveClient{
         return {idClient,objStatus};
     }
     // 任意客户端创建成功
+    // that==WebSocketKeepAlive
     static eClientCreate(e){
         const that=this;
         let client=e.detail.client;
@@ -84,15 +85,17 @@ export class WSPlayerClient extends WSDuplexAliveClient{
             let {listClients,objPlaylist,listFavorites}=client.status;
             // 收到服务器返回的播放列表
             client.addEventListener("SERVER_RETURN_PLAYLIST",(e)=>{
-                const ws=self.ws;
+                // e.currentTarget 被实例的最终继承类的server对象{id==server}
+                const selfStatic=e.currentTarget.constructor;
                 // 服务器上的播放列表
-                that.playlist=e.detail.data;
-                // debugger
+                selfStatic.playlist=e.detail.data;
+                // that==WebSocketKeepAlive，不是子类继承后的set playlist
             })
             client.addEventListener("SERVER_RETURN_FAVORITES",(e)=>{
-                const ws=self.ws;
+                // e.currentTarget 被实例的最终继承类的server对象{id==server}
+                const selfStatic=e.currentTarget.constructor;
                 // 服务器上的播放列表
-                that.listFavorites=e.detail.data;
+                selfStatic.listFavorites=e.detail.data;
                 debugger
             })
             // client.addEventListener("SERVER_RETURN_PLAYER_COMMAND",(e)=>{
