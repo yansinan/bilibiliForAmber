@@ -94,7 +94,7 @@ class WSClientWrapper extends events.EventEmitter{
             // should not be compressed if context takeover is disabled.
         } 
     })
-    console.info("webSocket inited")
+    console.info("[WSClientWrapper]<static getServer>WebSocket Server inited")
     WSClientWrapper.wss=wss;
     //如果有WebSocket请求接入，wss对象可以响应connection事件来处理这个WebSocket：
     wss.on('connection',this.eConnected)

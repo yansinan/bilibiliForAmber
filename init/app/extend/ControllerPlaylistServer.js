@@ -1,5 +1,11 @@
 const {ControllerPlaylist}=require("./ControllerPlaylist");
-
+const {
+    // Timer,
+    // TimerList,
+    TimerDispatcher,
+    // TimerPlay,
+    // TimerRest
+}  = require("./TimeManage");
 
 const fs=require("fs");
 const { throws } = require("assert");
@@ -61,5 +67,6 @@ class ControllerPlaylistServer extends ControllerPlaylist{
 }
 
 module.exports={
-    ControllerPlaylistServer
+    ControllerPlaylistServer,
+    TimerDispatcher
 } 

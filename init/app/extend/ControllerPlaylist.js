@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:49:41 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-04 04:19:35
+ * @Last Modified time: 2022-06-04 06:48:01
  */
 // 用于播放列表;
 const {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection}  = require("./playlist");
@@ -18,7 +18,6 @@ const MY_GROUP="amber"
 class ControllerPlaylist extends ArrPlaylist{
     static init(id){
         const arr=super.init(id);
-        arr.initTimerPlayResting();
         return arr;
     }
     get playlist(){return this};//ArrPlaylist
@@ -83,29 +82,11 @@ class ControllerPlaylist extends ArrPlaylist{
     }
     pause(){}
     
-    // 时间控制器
-    initTimerPlayResting(){
-        const arr=this;
-        arr.timerPlay=new TimerDispatcher(1000*20);
-        arr.timerPlay.addEventListener(TimerDispatcher.TIME_OUT,(e)=>{
-            let timer=e.target
-            arr
-            console.log(`[TIME_OUT]`);
-            debugger;
-        })
-        debugger;
-        // this.timerPlay.addEventListener(TimerDispatcher.TIME_PAUSE,(e)=>{
-        //     let timer=e.target
-        //     this
-        //     debugger;
-        //     setTimeout(() => {
-        //         that.timerPlay.start();
-        //     }, 1000*10);
-        // })
-        arr.timerPlay.start();
-        // setTimeout(() => {
-        //     that.timerPlay.pause();
-        // }, 1000*20);
+    // 添加一个新的时间控制器
+    resetTimerPlay(strTimeTotal,timeInteralCycle){
+        const that=this;
+        that.timerPlay=new TimerDispatcher(strTimeTotal,timeInteralCycle);
+        return that.timerPlay;
     }
     get isResting(){}
     get isTimeUp(){}

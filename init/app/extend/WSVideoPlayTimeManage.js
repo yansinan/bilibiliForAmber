@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-04 02:57:15
+ * @Last Modified time: 2022-06-04 07:15:17
  */
 'use strict';
 const url = require("url");
@@ -15,7 +15,7 @@ const moment = require("moment");
 const {WSWebsiteClient,WSClientWrapper} = require('./websocket');
 // 用于播放列表;
 const {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection} = require("./playlist");
-const {ControllerPlaylistServer}  = require("./ControllerPlaylistServer.js");
+const {ControllerPlaylistServer,TimerDispatcher}  = require("./ControllerPlaylistServer.js");
 
 // 用于发送信息
 const {WSMsg} = require("./WSMsg");
@@ -32,7 +32,9 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     // 服务器初始化播放列表
       // 如果app中没有列表，初始化一个播放列表：
     // 优先使用app中的对象 TODO：针对单用户模式，将来需要修改
-    if(!app.playManager)app.playManager = ControllerPlaylistServer.init(app,wsWrapper.id);
+    if(!app.playManager){
+      app.playManager = ControllerPlaylistServer.init(app,wsWrapper.id);
+    }
   }
   static eConnected(ws,req){  //在connection事件中，回调函数会传入一个WebSocket的实例，表示这个WebSocket连接。
     // const ip = req.connection.remoteAddress;
@@ -146,6 +148,39 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
       console.error(`[WSVideoPlayTimeManage]<getVideoList>.curl error：`,err)
       throw new Error(err);
     }
+  }
+  // 新的播放计时器
+  async resetTimerPlay(){
+    const {wsWrapper,app,ws,manager}=this.helperConst(this);
+    const timerPlay=manager.resetTimerPlay(1000*20,1000);
+    timerPlay.addEventListener(TimerDispatcher.TIME_OUT,(e)=>{
+        let timer=e.target
+        // this==timerDispatcher
+        console.log(`[ControllerPlaylist.timerPlay]ended=>${timer.timePassed}`);
+        const resToSend=wsWrapper.helperReturnEvent(manager.timerPlay.obj,"SERVER_RETURN_TIMER_PLAY")
+        // 通知停止播放
+        
+        // 通知客户端同步时间
+        wsWrapper.broadcastTo("*",manager.timerPlay.obj,"event","SERVER_RETURN_TIMER_PLAY");
+    })
+    // this.timerPlay.addEventListener(TimerDispatcher.TIME_PAUSE,(e)=>{
+    //     let timer=e.target
+    //     this
+    //     debugger;
+    //     setTimeout(() => {
+    //         that.timerPlay.start();
+    //     }, 1000*10);
+    // })
+    timerPlay.addEventListener(TimerDispatcher.TIME_PROGRESS,(e)=>{
+        let timer=e.target
+        // this==timerDispatcher
+        console.log(`[ControllerPlaylist.timerPlay]progress=>${timer.timePassed}`);
+        // 通知客户端同步时间
+        wsWrapper.broadcastTo("*",manager.timerPlay.obj,"event","SERVER_RETURN_TIMER_PLAY");
+    })
+    timerPlay.start();
+    // 需要返回数据
+    return this.helperReturnEvent(manager.timerPlay.obj,"SERVER_RETURN_TIMER_PLAY")
   }
   //  // "getPlayerNow"——获取当前视频
   // "setPlayerNow"——请求播放某个视频

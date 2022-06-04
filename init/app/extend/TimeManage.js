@@ -1,6 +1,8 @@
 const moment = require("moment");
 const {EventDispatcher}=require("./EventDispatcher.js")
-
+function isNumber(v){
+    return typeof v === 'number' && !isNaN(v)
+}
 class Timer{
 
     __timer=false;
@@ -14,9 +16,16 @@ class Timer{
             this.timePassed+=this.datePaused-this.dateStart;
         }else{
             if(!that.__timer){
+
                 that.__timer=setTimeout(()=>{
                     that.stop();
                 },that.timeLeft)
+                try{
+                    that.cbStart && that.cbStart(that);
+                }catch(e){
+                    debugger
+                    throw e;
+                }
                 this.dateStart=new Date();
             }
         }
@@ -94,15 +103,64 @@ class Timer{
         let that=this;
         this.timer=false;
         if(that.timeLeft<=0){
-            that.cbStop && that.cbStop(that);
+            try{
+                that.cbStop && that.cbStop(that);
+            }catch(e){
+                debugger
+                throw e;
+            }
         }else{
-            that.cbPause && that.cbPause(that);
+            try{
+                that.cbPause && that.cbPause(that);
+            }catch(e){
+                debugger
+                throw e;
+            }
         }
         return that;
     }
     stop(){ return this.pause(); }
 }
-class TimerList extends Timer{
+class TimerProgress extends Timer{
+    __timerInternal=false;
+    __timeInteralCycle=0;//1s
+    get timeInteralCycle(){return this.__timeInteralCycle};
+    set timeInteralCycle(v){
+        const that=this;
+        if(isNumber(v) && v!=0){
+            that.__timeInteralCycle=v;
+            that.__timerInternal && clearInterval(that.__timerInternal);
+            that.__timerInternal=setInterval(()=>{
+                try{
+                    that.cbProgress && that.cbProgress(that);
+                }catch(e){
+                    debugger
+                    throw e;
+                }
+            },that.__timeInteralCycle)
+        }
+    }
+    set timer(v){
+        super.timer=v;
+        if(!v){
+            this.__timerInternal && clearInterval(this.__timerInternal);
+            this.__timerInternal=v;
+        }else{
+            if(!this.__timer)this.timeInteralCycle=this.__timeInteralCycle;
+        }
+    }
+    get obj(){
+        const obj=super.obj;
+        obj.timeInteralCycle=this.timeInteralCycle;
+        return obj;
+    }
+    // progress回调函数
+    __cbProgress=false;
+    get cbProgress(){return this.__cbProgress && (typeof this.__cbProgress == "function") && this.__cbProgress}
+
+}
+
+class TimerList extends TimerProgress{
     list=[];
     listEnded=[];
     constructor(inCBStop,inTime,...args){
@@ -130,6 +188,7 @@ class TimerDispatcher extends EventDispatcher{
     static TIME_START="TIME_START"
     static TIME_PAUSE="TIME_PAUSE"
     static TIME_RESUME="TIME_RESUME"
+    static TIME_PROGRESS="TIME_PROGRESS"
     //创建即触发：到时间事件触发，回调函数执行
     static setTimeout(cbStop,inTime,...args){
         const timer=new this(inIme);
@@ -144,6 +203,8 @@ class TimerDispatcher extends EventDispatcher{
 
     // 基础信息
     get timeTotalMillsec(){return this.__timer.timeTotalMillsec}
+    get timePassed(){return this.__timer.timePassed}
+    get timeInteralCycle(){return this.__timer.__timeInteralCycle};
     get dateStart(){return this.__timer.dateStart}
     get datePaused(){return this.__timer.datePaused}
     // 以下为计算信息
@@ -151,13 +212,27 @@ class TimerDispatcher extends EventDispatcher{
     get isPaused(){return this.__timer.isPaused}
 
     get isTiming(){return this.__timer.isTiming}
-    get timePassed(){return this.__timer.timePassed}
     get timeLeft(){return this.__timer.timeLeft}
     get percent(){return this.__timer.percent}
 
-    constructor(inTime,cbStop=false){
+    constructor(inTime,inTimeInteralCycle=1000){
         super();
         let that=this;
+        that.__timer=new TimerList((timer)=>{
+            that.dispatch(TimerDispatcher.TIME_OUT,{event:TimerDispatcher.TIME_OUT,timer,data:timer.obj,target:that});
+            // 考虑：在事件机制里不保留回调函数了
+            // if(inCbStop && typeof inCbStop=="function")inCbStop(that)
+        },inTime);
+        that.__timer.timeInteralCycle=inTimeInteralCycle;
+    }
+
+    start(){this.__timer.start();}
+    pause(){this.__timer.pause();}
+    stop(){this.__timer.stop();}
+
+    addEventListener(eventName,listener,options){
+        super.addEventListener(eventName,listener,options);
+        const that=this;
         function eTimer(inEvent){
             const timer=that.__timer;
             return function(){
@@ -165,20 +240,15 @@ class TimerDispatcher extends EventDispatcher{
                 if(inEvent==TimerDispatcher.TIME_START)that.dispatch(TimerDispatcher.TIME_RESUME,{event:inEvent,timer,data:timer.obj,target:that});
             }
         }
-        that.__timer=new TimerList((timer)=>{
-            eTimer(TimerDispatcher.TIME_OUT)();
-            if(cbStop && typeof cbStop=="function")timer.cbStop(that)
-        },inTime);
-        that.__timer.__cbPause=eTimer(TimerDispatcher.TIME_PAUSE);
-        that.__timer.__cbStart=eTimer(TimerDispatcher.TIME_START);
-    }
+        if(eventName==TimerDispatcher.TIME_PAUSE)that.__timer.__cbPause=eTimer(TimerDispatcher.TIME_PAUSE);
+        if(eventName==TimerDispatcher.TIME_START)that.__timer.__cbStart=eTimer(TimerDispatcher.TIME_START);
+        if(eventName==TimerDispatcher.TIME_PROGRESS)that.__timer.__cbProgress=eTimer(TimerDispatcher.TIME_PROGRESS);
 
-    start(){this.__timer.start();}
-    pause(){this.__timer.pause();}
-    stop(){this.__timer.stop();}
+    }
 }
 module.exports={
     Timer,
+    TimerProgress,
     TimerList,
     TimerDispatcher,
     // TimerPlay,
