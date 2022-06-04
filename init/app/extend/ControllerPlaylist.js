@@ -2,13 +2,25 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:49:41 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-03 01:28:40
+ * @Last Modified time: 2022-06-04 04:19:35
  */
 // 用于播放列表;
 const {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection}  = require("./playlist");
+const {
+    // Timer,
+    // TimerList,
+    TimerDispatcher,
+    // TimerPlay,
+    // TimerRest
+}  = require("./TimeManage");
 
 const MY_GROUP="amber"
 class ControllerPlaylist extends ArrPlaylist{
+    static init(id){
+        const arr=super.init(id);
+        arr.initTimerPlayResting();
+        return arr;
+    }
     get playlist(){return this};//ArrPlaylist
     // cntPlay=0;//播放次数
     // maxCntPlay=0;//最大播放次数
@@ -71,6 +83,30 @@ class ControllerPlaylist extends ArrPlaylist{
     }
     pause(){}
     
+    // 时间控制器
+    initTimerPlayResting(){
+        const arr=this;
+        arr.timerPlay=new TimerDispatcher(1000*20);
+        arr.timerPlay.addEventListener(TimerDispatcher.TIME_OUT,(e)=>{
+            let timer=e.target
+            arr
+            console.log(`[TIME_OUT]`);
+            debugger;
+        })
+        debugger;
+        // this.timerPlay.addEventListener(TimerDispatcher.TIME_PAUSE,(e)=>{
+        //     let timer=e.target
+        //     this
+        //     debugger;
+        //     setTimeout(() => {
+        //         that.timerPlay.start();
+        //     }, 1000*10);
+        // })
+        arr.timerPlay.start();
+        // setTimeout(() => {
+        //     that.timerPlay.pause();
+        // }, 1000*20);
+    }
     get isResting(){}
     get isTimeUp(){}
     get isExtra(){}
@@ -87,65 +123,7 @@ class ControllerPlaylist extends ArrPlaylist{
     //     return event;
     // }
 }
-const fs=require("fs");
-const { throws } = require("assert");
-// 处理服务器数据保存
-class ControllerPlaylistServer extends ControllerPlaylist{
-    static init(app,group){
-        // const arr=super.init(group);
-        const arr=new this();
-        arr.id=group;
-        if(app!=0 && app){
-            arr.app=app;
-            let isLoaded=arr.load();
-        }
-        return arr;
-    }
-    app=false;
-    // 相对于upload下的路径
-    get pathPlaylist(){ return `/data/${this.id}/playlist.json`; }
-    // return false || {
-    //  url:url.toString(),
-    //  pathFile:pathFile.toString(),
-    //  pathFolder:folder,
-    //  isFileExist,
-    //  isFolderExist,
-    // }         
-    get objPath(){return (this.app && this.app.files.checkPathSync(this.pathPlaylist)) || {}}
 
-    // 保存
-    save(){
-        super.save();
-        fs.writeFileSync(this.objPath.pathFile, this.json);
-        console.log(`[ControllerPlaylistServer]<save>.idxNow:${this.idxNow}/${this.length}`);
-    }
-    // 读取
-    load(inPathPlaylist){
-        super.load(inPathPlaylist);
-        if(this.objPath.isFileExist){
-            // 如果有数据，则更新给对象;
-            try{
-                let dataPlaylist = JSON.parse(fs.readFileSync(this.objPath.pathFile, 'utf-8'));
-                if(dataPlaylist){
-                    this.update(dataPlaylist);
-                    console.log(`[ControllerPlaylistServer]<load>.idxNow:${this.idxNow}/${this.length}`);
-                }else{
-                    throw new Error(`[ControllerPlaylistServer]<load>.json文件存在，读取或解析错误`);
-                }
-            }catch(e){
-                debugger;
-            }
-        }
-        return false;
-    }
-    // // 更新&实例化 列表
-    // updateList(listVideos){
-    //     update(inData){
-    //         this.playlist.obj=inData;
-    //         if(inData.list)debugger
-    //     }
-    // }
-}
 module.exports={
-    ControllerPlaylist,ControllerPlaylistServer
+    ControllerPlaylist
 } 

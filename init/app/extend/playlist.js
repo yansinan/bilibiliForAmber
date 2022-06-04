@@ -93,8 +93,8 @@ class ObjVideo extends ObjMedia{
 class ArrPlaylist extends Array{
     static init(id,inDataObject=[]){
         const arr=new this();
-        arr.id=id;        
-        arr.load();
+        arr.id=id;
+        return arr;
     }
     id=false;
     name="";

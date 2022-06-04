@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-03 09:21:32
+ * @Last Modified time: 2022-06-04 02:57:15
  */
 'use strict';
 const url = require("url");
@@ -15,7 +15,8 @@ const moment = require("moment");
 const {WSWebsiteClient,WSClientWrapper} = require('./websocket');
 // 用于播放列表;
 const {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection} = require("./playlist");
-const {ControllerPlaylist,ControllerPlaylistServer}=require("./ControllerPlaylist");
+const {ControllerPlaylistServer}  = require("./ControllerPlaylistServer.js");
+
 // 用于发送信息
 const {WSMsg} = require("./WSMsg");
 // import {WSMsg} from "../public/js/WSMsg.js";
@@ -155,6 +156,25 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
   // "setPlayerLoop"——请求服务器调整播放模式
   // "setPlayerSingle"——请求服务器调整播放模式
   // "setPlayerRandom"——请求服务器调整播放模式
+  // 播放器端或管理端链接：创建或读取播放列表
+  // async setPlayerNow(srcVideo){      
+  //   const {wsWrapper,app,ws,manager}=this.helperConst(this);
+  //   // 前一个停止
+  //   // if(manager.now)manager.now.pause=true;
+  //   // 查找新的视频，空则实例化
+  //   if(manager.length>0){
+  //     const videoFind=manager.findBySrc(srcVideo);
+  //     if(videoFind){
+  //       manager.now=videoFind;
+  //     }else{
+  //       // 当前列表没有
+  //       manager.now=new ObjVideo()
+  //     }
+  //   }
+  //   // 后一个播放
+  //   // 需要返回数据
+  //   return this.helperReturnEvent(app.playManager.obj,"SERVER_RETURN_PLAYLIST")
+  // }
   helperConst(){
     const wsWrapper=this;
     const {app,ws}=wsWrapper;

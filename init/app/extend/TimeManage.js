@@ -166,7 +166,7 @@ class TimerDispatcher extends EventDispatcher{
             }
         }
         that.__timer=new TimerList((timer)=>{
-            eTimer(TimerDispatcher.TIME_OUT)
+            eTimer(TimerDispatcher.TIME_OUT)();
             if(cbStop && typeof cbStop=="function")timer.cbStop(that)
         },inTime);
         that.__timer.__cbPause=eTimer(TimerDispatcher.TIME_PAUSE);
