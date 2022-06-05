@@ -2,16 +2,42 @@ body{
     
 }
 /* 时间条 */
-.progress{
-    justify-content: flex-end;
+
+.timer .timerPlay,
+.timer.playing .timerPlay,
+.timer.resting .timerResting{
+    display:flex;
 }
-.progress::before{
+
+.timer .timerResting,
+.timer.resting .timerPlay,
+.timer.playing .timerResting{
+    display:none;
+}
+
+.timer .progress{
+    height: 2.5rem;
+    align-items: center;
+    font-size: 1rem;
+}
+.timer .timerPlay.progress::before{
     content:"播放时间";
     display: flex;
     justify-content: center;
     width:100%;
     position: absolute;
 }
+.timer .timerResting.progress::before{
+    content:"休息时间";
+    display: flex;
+    justify-content: center;
+    width:100%;
+    position: absolute;
+}
+.timer .progress.timerPlay{
+    justify-content: flex-end;
+}
+/* 播放器 */
 .player .centeredVideo{
     width:100%;
 }

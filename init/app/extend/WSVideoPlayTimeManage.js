@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-05 05:48:06
+ * @Last Modified time: 2022-06-05 10:10:42
  */
 'use strict';
 const url = require("url");
@@ -34,7 +34,7 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
       app.playManager = ControllerPlaylistServer.init(app,wsWrapper.id);
       // 添加回调函数
       async function cbTimer(nameTimer,event,timer){
-        console.log(`[ControllerPlaylist.timerPlay][${event}]=>${timer.timePassed}`);
+        console.log(`[ControllerPlaylist.cbTimer][${nameTimer}(${event})].percent=>${timer.percent}%`);
         // 通知客户端同步时间
         const objDataToSend=WSMsg.msgTo("server","*",{timer:timer.obj,event:event},"SERVER_RETURN_TIMER_"+nameTimer.toUpperCase());
         wsWrapper.broadcastTo("*",objDataToSend);
@@ -71,7 +71,7 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
       Promise.resolve(resFun).then(res=> {
         // res.event  res.data
         // 如果需要返回数据给客户端
-        if(res.event){
+        if(res && res.event){
           wsWrapper.send(WSMsg.jsonTo("server",wsWrapper.id,res.data,res.event),{isBinary:false,fin:true},(e)=>{
             // e==undefined
             console.log(`[SERVER] Replied <${res.event}> to ${ws.wrapper.id}:`)
@@ -99,12 +99,16 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     let listClients=this.getlistRoleMember("*");//返回所有成员列表;
     let listStatusClients=listClients.map(v=>({role:v.role,id:v.id,isAlive:v.isAlive}));
     // console.log(`[WSVideoPlayTimeManage]`,app.listFavorites && app.listFavorites.length,app.playManager && app.playManager.length);
+    // 有列表但是没有当前视频是不应该的
+    if(app.playManager.length && !app.playManager.now)debugger
     // 需要返回数据
     return this.helperReturnEvent({
       listFavorites:resFavorites.data, //收藏夹
       objPlaylist:app.playManager.obj, //播放列表
       listClients:listStatusClients, //客户端情况
       objVideo:app.playManager.now,//当前播放器中的视频状态
+      objTimerPlay:app.playManager.timerPlay && app.playManager.timerPlay.obj,//当前播放计时器信息
+      objTimerResting:app.playManager.timerResting && app.playManager.timerResting.obj,//当前播放计时器信息
     })
   }
   // 播放器端或管理端链接：创建或读取播放列表
@@ -172,6 +176,14 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     const timer=manager.resetTimerResting(inTimeResting || manager.timeResting);
     // 需要返回数据
     return this.helperReturnEvent({timer:timer.obj,event:TimerDispatcher.TIME_START},"SERVER_RETURN_TIMER_PLAY")
+  }
+  // 请求继续播放 
+  async requestPlayExtra(){
+    const {wsWrapper,app,ws,manager}=this.helperConst(this);
+    let resVideo=manager.playExtra();
+    console.log(`[requestPlayExtra]请求额外播放resVideo=>`,resVideo)
+    if(!resVideo)return;
+    else return this.helperReturnEvent({objVideo:resVideo,objPlayList:manager.obj,event:"REQUEST_PLAY_EXTRA"},"UPDATE_STATUS")
   }
   //  // "getPlayerNow"——获取当前视频
   // "setPlayerNow"——请求播放某个视频
@@ -241,51 +253,11 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
       target:wsWrapper.id,
     }
     const srcClientPlayerNow=e.data.src;
-    // 同步视频播放状态
-    let videoClientPlayerNow=manager.findBySrc(srcClientPlayerNow);
-    if(!videoClientPlayerNow){
-      debugger;
-      return;
-    }
-    // 同步
-    videoClientPlayerNow.timePlayback=e.data.currentTime;
-    videoClientPlayerNow.played==e.data.ended;
-    videoClientPlayerNow.paused==e.data.paused;
-    videoClientPlayerNow.volume==e.data.volume;
-
-    // 单个视频播放结束
-    if(event=="ended"){
-      // videoClientPlayerNow.played=true;
-      // 考虑是否下一个
-      res.event="UPDATE_STATUS";
-      res.data.objVideo=manager.next;
-      console.log(`[SERVER]<${event}>===>before`,videoClientPlayerNow.src,manager.now);
-    }
-    // 视频正在播放
-    if(event=="playing" || event=="pause" || event=="play" || event=="loadeddata"){
-      // 通知其他人
-      // videoClientPlayerNow.isNow=true;
-      manager.now=videoClientPlayerNow; //只改变了__idxNow 和 played=false
-      //当播放准备开始时(之前被暂停或者由于数据缺乏被暂缓)被触发
-      if(event=="loadeddata"){
-        res.event="UPDATE_STATUS";
-        res.target="*";
-      }
-      // 播放即计时；计时器会自动通知前端开始计时
-      if(event=="playing" || event=="play"){
-        const resPlay=manager.playNow();
-      }
-      // 暂停则暂停计时；计时器会自动通知前端恢复当前计时
-      if(event=="pause"){
-        const resPause=manager.pauseNow();
-      }
-      // 添加到结果
-      res.data.objVideo=videoClientPlayerNow;
-      res.data.objPlaylist=manager.obj;//播放列表
-
-    }
+    let resManager=manager.checkStatusClientPlayer(e);
+    Object.assign(res,resManager);
+    
     const objDataToSend=WSMsg.msgTo("server",res.target,res.data,res.event);
-    if(res.event){
+    if(res.event && res.data.objVideo){
       if(res.target!="*"){
         wsWrapper.send(objDataToSend,{isBinary:false,fin:true},(e)=>{
           // e==undefined

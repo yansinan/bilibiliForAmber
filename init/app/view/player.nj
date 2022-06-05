@@ -99,4 +99,5 @@
         <source src="" type='video/mp4'>
         Your browser is too old which doesn't support HTML5 video.
     </video>
+    <button id="$bnPlayerPlay" onclick="document.ws && document.ws.command('requestPlayExtra',[])" type="button" class="btn btn-outline-primary">继续播放</button>
 </div>

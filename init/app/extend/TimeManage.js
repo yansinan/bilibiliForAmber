@@ -43,7 +43,9 @@ class Timer{
     __cbStart=false;
 
     get isEnded(){return this.timeLeft<=0;}
-    get isTiming(){ return this.timer==false ? false : true ; }
+    get isTiming(){           
+        return (!this.__timer || this.__timer==false || this.__timer==undefined) ? false : true ; 
+    }
     get isPaused(){return this.datePaused && !this.isTiming ? true:false;}
     get timePassed(){
         let time=0;
@@ -167,7 +169,13 @@ class TimerProgress extends Timer{
     // progress回调函数
     __cbProgress=false;
     get cbProgress(){return this.__cbProgress && (typeof this.__cbProgress == "function") && this.__cbProgress}
-
+    // 销毁
+    kill(){
+        super.kill();
+        this.__cbProgress=false;
+        clearInterval(this.__timerInternal);
+        this.__timerInternal=false;
+    }
 }
 
 class TimerList extends TimerProgress{

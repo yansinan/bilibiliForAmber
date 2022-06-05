@@ -37,9 +37,12 @@
             <div class="row search">
             {% include "./search.nj" %}                
             </div>
-            <div class="row timer">
-                <div class="progress">
-                    <div id="$timerPlay"class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">100%</div>
+            <div id="$timerContainer" class="row timer">
+                <div class="timerPlay progress">
+                    <div id="$timerPlay" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width:100%;">100%</div>
+                </div>
+                <div class="timerResting progress">
+                    <div id="$timerResting" class="progress-bar bg-success progress-bar-striped progress-bar-animated" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width:0%;">0%</div>
                 </div>
                 <button id="$bnTimerPlay" onclick="document.ws && document.ws.command('resetTimerPlay',[])" type="button" class="btn btn-outline-primary">沙漏</button>
             </div>
