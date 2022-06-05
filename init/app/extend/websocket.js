@@ -111,6 +111,43 @@ class WSClientWrapper extends events.EventEmitter{
     // const ip = req.connection.remoteAddress;
     let wsWrappe=new WSClientWrapper(ws,req);
   }
+  // 检索非某个角色的所有成员
+  static getlistNotRoleMember(inRole){
+    return this.getlistRoleMember(inRole,false)
+  }
+  // 检索某个角色的所有成员
+  static getlistRoleMember(inRole,isSame=true){
+    if(!inRole)return [];
+    let wss=this.wss;
+    if(inRole=="*")return [...wss.clients];
+    else return [...wss.clients].filter(s=>((s.role==inRole) == isSame));
+  }
+  // 广播到xxx
+  static broadcastTo(inRole="*",inData,strEvent){
+    const isBuff=inData instanceof Buffer
+    let data=inData;
+    if(!isBuff){
+    }else{
+      data=normalizeBuffer(inData);
+    }        
+    if(data.event || strEvent){
+      data.type="event";
+      data.event=strEvent || data.event;
+    }
+    data.type=data.type || "event";
+    data.event=strEvent || data.event || "miss";
+    data.target=data.target || "*";
+    data.time=data.time || (data.data && data.data.misc && data.data.misc.time) || new Date().getTime();
+    data=JSON.stringify(data);
+    const listClientsSent=[]
+    this.getlistRoleMember(inRole).forEach(wsV=>{        
+      if (wsV.readyState === WebSocket.OPEN) {
+        wsV.send(data, { binary: false ,fin:true});
+        listClientsSent.push(wsV);
+      }
+    })
+    return {dataSent:data,listClientsSent};
+  }
   ws=null;
   id=null;
   role="";
@@ -157,39 +194,39 @@ class WSClientWrapper extends events.EventEmitter{
   }
     // 检索非某个角色的所有成员
     getlistNotRoleMember(inRole){
-      return this.getlistRoleMember(inRole,false)
+      return this.constructor.getlistRoleMember(inRole,false)
     }
     // 检索某个角色的所有成员
     getlistRoleMember(inRole,isSame=true){
-      if(!inRole)return [];
-      let wss=WSClientWrapper.wss;
-      if(inRole=="*")return [...wss.clients];
-      else return [...wss.clients].filter(s=>((s.role==inRole) == isSame));
+      return this.constructor.getlistRoleMember(inRole,isSame)
     }
-    // 广播到xxx
+    // // 广播到xxx
+    // broadcastTo(inRole="*",inData,strType,strEvent){
+    //   // const {wss,app}=WSClientWrapper;
+    //   let ws=this.ws;
+    //   let wsWrapper=this;
+    //   const isBuff=inData instanceof Buffer
+    //   let data=inData;
+    //   if(!isBuff){
+    //   }else{
+    //     data=normalizeBuffer(inData);
+    //   }
+    //   data.type=strType || data.type || "event";
+    //   data.event=strEvent || data.event || "miss";
+    //   data.target=data.target || "*";
+    //   data.time=data.time || (data.data && data.data.misc && data.data.misc.time) || new Date().getTime();
+    //   data=JSON.stringify(data);
+    //   const listClientsSent=[]
+    //   wsWrapper.getlistRoleMember(inRole).forEach(wsV=>{        
+    //     if (wsV.readyState === WebSocket.OPEN) {
+    //       wsV.send(data, { binary: false ,fin:true});
+    //       listClientsSent.push(wsV);
+    //     }
+    //   })
+    //   return {dataSent:data,listClientsSent};
+    // }
     broadcastTo(inRole="*",inData,strType,strEvent){
-      // const {wss,app}=WSClientWrapper;
-      let ws=this.ws;
-      let wsWrapper=this;
-      const isBuff=inData instanceof Buffer
-      let data=inData;
-      if(!isBuff){
-      }else{
-        data=normalizeBuffer(inData);
-      }
-      data.type=strType || data.type || "event";
-      data.event=strEvent || data.event || "miss";
-      data.target=data.target || "*";
-      data.time=data.time || (data.data && data.data.misc && data.data.misc.time) || new Date().getTime();
-      data=JSON.stringify(data);
-      const listClientsSent=[]
-      wsWrapper.getlistRoleMember(inRole).forEach(wsV=>{        
-        if (wsV.readyState === WebSocket.OPEN) {
-          wsV.send(data, { binary: false ,fin:true});
-          listClientsSent.push(wsV);
-        }
-      })
-      return {dataSent:data,listClientsSent};
+      return this.constructor.broadcastTo(inRole,inData,strEvent);
     }
     // 发送给当前客户端
     send(data,option={ binary: false ,fin:true},funCallback){
