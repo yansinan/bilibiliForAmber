@@ -6,18 +6,6 @@
     <script type="module" src='/public/js/manage.js'></script>
 {% endblock %}
 
-{% block top %}
-{# 计时器 #}
-<div class="row timer">  
-    计时器
-</div>
-{# 搜索 #}
-<div class="row search">
-    {% include "./search.nj" %}
-    {# 搜索结果的：专辑列表 #}
-    <div id="$serachResult" class="listCollection"></div>
-</div>
-{% endblock %}
 
 
 {% block playController %}

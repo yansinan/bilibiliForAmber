@@ -8,10 +8,4 @@
         </li>
         {%endfor%}
     </ul>
-    <script>
-    function eClickVideo(href){
-        {# 播放器跳转 #}
-        window.location=href;
-    }
-    </script>
 {% endmacro %}

@@ -1,7 +1,17 @@
 body{
     
 }
-
+/* 时间条 */
+.progress{
+    justify-content: flex-end;
+}
+.progress::before{
+    content:"播放时间";
+    display: flex;
+    justify-content: center;
+    width:100%;
+    position: absolute;
+}
 .player .centeredVideo{
     width:100%;
 }

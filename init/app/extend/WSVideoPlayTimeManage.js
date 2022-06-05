@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-04 23:27:40
+ * @Last Modified time: 2022-06-05 01:41:03
  */
 'use strict';
 const url = require("url");
@@ -275,18 +275,25 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     // 视频正在播放
     if(event=="playing" || event=="pause" || event=="play" || event=="loadeddata"){
       // 通知其他人
-      // console.log(`[SERVER]<${event}>===>before`,videoClientPlayerNow.src,manager.now);
       // videoClientPlayerNow.isNow=true;
       manager.now=videoClientPlayerNow; //只改变了__idxNow 和 played=false
-      // console.log(`[SERVER]<${event}>===>after`,videoClientPlayerNow.src,manager.now);
       //当播放准备开始时(之前被暂停或者由于数据缺乏被暂缓)被触发
       if(event=="loadeddata"){
         res.event="UPDATE_STATUS";
         res.target="*";
       }
+      // 播放即计时；计时器会自动通知前端
+      if(event=="playing" || event=="play"){
+        const resPlay=manager.playNow();
+      }
+      // 暂停则暂停计时；计时器会自动通知前端
+      if(event=="pause"){
+        const resPause=manager.pauseNow();
+      }
       // 添加到结果
       res.data.objVideo=videoClientPlayerNow;
       res.data.objPlaylist=manager.obj;//播放列表
+
     }
     const objDataToSend=WSMsg.msgTo("server",res.target,res.data,res.event);
     if(res.event){

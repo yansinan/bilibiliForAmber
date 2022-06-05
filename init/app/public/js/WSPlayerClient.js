@@ -165,6 +165,8 @@ export class WSMediaCenter extends WSPlayerClient{
 
     // 主要功能：播放器播放控制和反馈
     static get $player(){return document};
+    static get $timerPlay(){return window.$timerPlay;};
+
     // 用于命令同步的控制器
     static __controller=false;//ControllerPlayer()
     static get controller(){
@@ -198,6 +200,12 @@ export class WSMediaCenter extends WSPlayerClient{
     static set timerPlay(v){
         super.timerPlay=v;
         console.log(`[WSMediaCenter]<timerPlay> from server (timeLeft)`,getDuration(v.timeLeft));
+        if(this.$timerPlay){
+            let percent=(100-super.timerPlay.percent);
+            this.$timerPlay.innerText= percent +"%";
+            this.$timerPlay.setAttribute("aria-valuenow",percent);
+            this.$timerPlay.style.setProperty("width",percent + "%");
+        }
     }
     static eTimerPlayEnded(e){
         const selfStatic=e.dispatcher;//e.dispatcher类静态传输过来

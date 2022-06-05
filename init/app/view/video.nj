@@ -4,15 +4,5 @@
     <script type="module" src='/public/js/video.js'></script>
 {% endblock %}
 
-{% block top %}
-    {# 搜索 #}
-    <div class="row search">
-    {% include "./search.nj" %}                
-    </div>
-    <div class="row timer">
-        <button id="$bnTimerPlay" onclick="document.ws && document.ws.command('resetTimerPlay',[])" type="button" class="btn btn-outline-primary">沙漏</button>
-
-    </div>    
-{% endblock %}
 
 

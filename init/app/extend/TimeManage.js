@@ -46,13 +46,19 @@ class Timer{
     get isTiming(){ return this.timer!==false ? true : false ; }
     get isPaused(){return this.datePaused && !this.isTiming ? true:false;}
     get timePassed(){
+        let time=0;
         if(this.isTiming){
-            return this.__timePassed + (new Date()-this.dateResume);
-        }return this.__timePassed;
+            time=this.__timePassed + (new Date()-this.dateResume);
+        }else time=this.__timePassed;
+        time=Math.min(time,this.timeTotalMillsec);
+        time=Math.max(time,0);
+        return time;
     }
     // set timePassed(v){this.__timePassed=v;}
     get timeLeft(){ return this.timeTotalMillsec-this.timePassed; }
-    get percent(){return this.timePassed/this.timeTotalMillsec};
+    get percent(){
+        return Math.round((this.timePassed/this.timeTotalMillsec)*100);
+    };
 
     get cbStop(){return this.__cbStop && (typeof this.__cbStop == "function") && this.__cbStop}
     get cbPause(){return this.__cbPause && (typeof this.__cbPause == "function") && this.__cbPause}

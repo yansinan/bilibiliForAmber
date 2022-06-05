@@ -8,6 +8,15 @@ $listCollection.forEach(v=>{
     })
 })
 
-document.eClickPlayCollection=function (bvid){
+// Collection.nj
+// 点击播放专辑
+document.eClickPlayCollection=function(bvid){
     document.ws && document.ws.command("getCollection",[bvid]);
+}
+
+// ListVideos.nj
+// 点击播放视频
+document.eClickVideo = function(href){
+    // {# 播放器跳转 #}
+    // window.location=href;
 }
