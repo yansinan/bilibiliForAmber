@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:49:41 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-05 02:19:46
+ * @Last Modified time: 2022-06-05 05:56:38
  */
 // 用于播放列表;
 const {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection}  = require("./playlist");
@@ -28,13 +28,23 @@ class ControllerPlaylist extends ArrPlaylist{
     timerPlay=false;
     cbTimerPlay=false;
     // 休息计时器
+    timeResting=1000*60*60*1.5;//默认1.5小时
     timerResting=false;
     cbTimerResting=false;
     //与服务器同步频率
     timerInternalSync=false;
 
     nowVideo=false;
+    // 强制选择某一个
+    set now(video){
+        // 如果要播放新的视频：先判断是否
+        if(this.isExtraEnded)return;
+        if(this.isTimeUp){
+            // 已经超时，不更新？
+        }
+        super.now=video;
 
+    }
     // STATUS_LIST
     // STATUS_VIDEO
     // STATUS_TIMER    
@@ -72,7 +82,9 @@ class ControllerPlaylist extends ArrPlaylist{
         // this.$player.src=objMedia.src;
         // this.$player.load();
     }
-    play(video){}
+    play(video){
+        
+    }
     playNow(){
         // this.$player.play().then(res=>{
         //     console.log(`[ControllerPlayer]$player is played`)
@@ -95,6 +107,7 @@ class ControllerPlaylist extends ArrPlaylist{
     // 添加一个新的时间控制器
     resetTimerPlay(strTimeTotal,timeInteralCycle=1000){
         const that=this;
+        if(that.timerPlay)that.timerPlay.kill();
         that.timerPlay=new TimerDispatcher(strTimeTotal,timeInteralCycle);
         function eTimer(that,e,timer){
             Promise.resolve(that.cbTimerPlay && that.cbTimerPlay("PLAY",e.event,timer)).then(res=>{
@@ -121,13 +134,58 @@ class ControllerPlaylist extends ArrPlaylist{
         if(that.isResting)this.timerPlay.start();
         return that.timerPlay;
     }
+    // 添加一个新的休息时间控制器
+    resetTimerResting(strTimeTotal,timeInteralCycle=1000){
+        const that=this;
+        if(that.timerResting)that.timerResting.kill();
+        that.timerResting=new TimerDispatcher(strTimeTotal,timeInteralCycle);
+        function eTimer(that,e,timer){
+            Promise.resolve(that.cbTimerResting && that.cbTimerResting("RESTING",e.event,timer)).then(res=>{
+
+            }).catch(err=>{
+                debugger
+            })
+        }
+        that.timerResting.addEventListener(TimerDispatcher.TIME_OUT,(e)=>{
+            let timer=e.target;// this==timerDispatcher
+            // 通知停止播放
+            
+            // 通知客户端同步时间
+            eTimer(that,e,timer);
+        })
+        that.timerResting.addEventListener(TimerDispatcher.TIME_PROGRESS,(e)=>{
+            let timer=e.target;// this==timerDispatcher
+            eTimer(that,e,timer);
+        })
+        if(that.isExtraEnded)this.timerPlay.start();
+        return that.timerPlay;
+    }
     get isResting(){
-        return true;
+        return that.timerResting ? that.timerResting.isTiming : false;
+    }
+    set isResting(v){
+        if(v){
+            // 通知停止播放
+            // this.stop();
+            // 保存播放进度？
+            
+            // 停止播放计时器
+            this.timerPlay && this.timerPlay.stop();//stop并没有结束计时器;
+            // 开始休息时间
+            this.timerResting = this.timerResting || this.resetTimerResting(this.timeResting);
+            this.timerResting.start();
+        }else{
+            this.timerResting = this.timerResting || this.resetTimerResting(this.timeResting);
+            this.timerResting.pause();
+        }
     }
     get isTimeUp(){
         return this.timerPlay?this.timerPlay.isEnded:false;
     }
-    get isExtra(){}
+    get isExtraEnded(){
+        return this.isTimeUp && this.now.isEnded;
+    }
+
     get isExtraLoop(){}
     
     // // 播放器事件

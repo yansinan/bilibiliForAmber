@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-05 02:22:42
+ * @Last Modified time: 2022-06-05 05:48:06
  */
 'use strict';
 const url = require("url");
@@ -19,8 +19,6 @@ const {ControllerPlaylistServer,TimerDispatcher}  = require("./ControllerPlaylis
 
 // 用于发送信息
 const {WSMsg} = require("./WSMsg");
-// import {WSMsg} from "../public/js/WSMsg.js";
-// const { WSMsg } = await import("../public/js/WSMsg.js");
 // WSWebsiteClient
 class WSVideoPlayTimeManage extends WSWebsiteClient{
   // 启动时初始化playerManager
@@ -34,6 +32,16 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     // 优先使用app中的对象 TODO：针对单用户模式，将来需要修改
     if(!app.playManager){
       app.playManager = ControllerPlaylistServer.init(app,wsWrapper.id);
+      // 添加回调函数
+      async function cbTimer(nameTimer,event,timer){
+        console.log(`[ControllerPlaylist.timerPlay][${event}]=>${timer.timePassed}`);
+        // 通知客户端同步时间
+        const objDataToSend=WSMsg.msgTo("server","*",{timer:timer.obj,event:event},"SERVER_RETURN_TIMER_"+nameTimer.toUpperCase());
+        wsWrapper.broadcastTo("*",objDataToSend);
+      }
+      app.playManager.cbTimerPlay=cbTimer;
+      app.playManager.cbTimerResting=cbTimer;
+  
     }
   }
   static eConnected(ws,req){  //在connection事件中，回调函数会传入一个WebSocket的实例，表示这个WebSocket连接。
@@ -152,19 +160,18 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
   // 新的播放计时器
   async resetTimerPlay(){
     const {wsWrapper,app,ws,manager}=this.helperConst(this);
-    const timerPlay=manager.resetTimerPlay(1000*20,1000);
-
-    async function cbTimer(nameTimer,event,timer){
-      console.log(`[ControllerPlaylist.timerPlay][${event}]=>${timer.timePassed}`);
-      // 通知客户端同步时间
-      const objDataToSend=WSMsg.msgTo("server","*",{timer:manager.timerPlay.obj,event:event},"SERVER_RETURN_TIMER_"+nameTimer.toUpperCase());
-      wsWrapper.broadcastTo("*",objDataToSend);
-    }
-    app.playManager.cbTimerPlay=cbTimer;
-    app.playManager.cbTimerResting=cbTimer;
+    const timer=manager.resetTimerPlay(1000*20,1000);
 
     // 需要返回数据
-    return this.helperReturnEvent({timer:manager.timerPlay.obj,event:TimerDispatcher.TIME_START},"SERVER_RETURN_TIMER_PLAY")
+    return this.helperReturnEvent({timer:timer.obj,event:TimerDispatcher.TIME_START},"SERVER_RETURN_TIMER_PLAY")
+  }
+  // 新的播放计时器
+  async resetTimerResting(inTimeResting){
+    const {wsWrapper,app,ws,manager}=this.helperConst(this);
+    debugger;
+    const timer=manager.resetTimerResting(inTimeResting || manager.timeResting);
+    // 需要返回数据
+    return this.helperReturnEvent({timer:timer.obj,event:TimerDispatcher.TIME_START},"SERVER_RETURN_TIMER_PLAY")
   }
   //  // "getPlayerNow"——获取当前视频
   // "setPlayerNow"——请求播放某个视频
@@ -264,11 +271,11 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
         res.event="UPDATE_STATUS";
         res.target="*";
       }
-      // 播放即计时；计时器会自动通知前端
+      // 播放即计时；计时器会自动通知前端开始计时
       if(event=="playing" || event=="play"){
         const resPlay=manager.playNow();
       }
-      // 暂停则暂停计时；计时器会自动通知前端
+      // 暂停则暂停计时；计时器会自动通知前端恢复当前计时
       if(event=="pause"){
         const resPause=manager.pauseNow();
       }

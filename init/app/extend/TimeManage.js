@@ -43,7 +43,7 @@ class Timer{
     __cbStart=false;
 
     get isEnded(){return this.timeLeft<=0;}
-    get isTiming(){ return this.timer!==false ? true : false ; }
+    get isTiming(){ return this.timer==false ? false : true ; }
     get isPaused(){return this.datePaused && !this.isTiming ? true:false;}
     get timePassed(){
         let time=0;
@@ -120,6 +120,16 @@ class Timer{
         return that;
     }
     stop(){ return this.pause(); }
+    // 重置？
+    // reset()
+    // 销毁
+    kill(){
+        this.__cbPause=false;
+        this.__cbStart=false;
+        this.__cbStop=false;
+        clearTimeout(this.__timer);
+        this.__timer=false;
+    }
 }
 class TimerProgress extends Timer{
     __timerInternal=false;
@@ -244,6 +254,11 @@ class TimerDispatcher extends EventDispatcher{
         if(eventName==TimerDispatcher.TIME_START)that.__timer.__cbStart=eTimer(TimerDispatcher.TIME_START);
         if(eventName==TimerDispatcher.TIME_PROGRESS)that.__timer.__cbProgress=eTimer(TimerDispatcher.TIME_PROGRESS);
 
+    }
+    // 销毁
+    kill(){
+        this.__timer.kill();
+        this.removeAllListeners()
     }
 }
 module.exports={

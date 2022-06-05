@@ -200,6 +200,9 @@ class WSClientWrapper extends events.EventEmitter{
     getlistRoleMember(inRole,isSame=true){
       return this.constructor.getlistRoleMember(inRole,isSame)
     }
+    broadcastTo(inRole="*",inData,strType,strEvent){
+      return this.constructor.broadcastTo(inRole,inData,strEvent);
+    }
     // // 广播到xxx
     // broadcastTo(inRole="*",inData,strType,strEvent){
     //   // const {wss,app}=WSClientWrapper;
@@ -225,9 +228,6 @@ class WSClientWrapper extends events.EventEmitter{
     //   })
     //   return {dataSent:data,listClientsSent};
     // }
-    broadcastTo(inRole="*",inData,strType,strEvent){
-      return this.constructor.broadcastTo(inRole,inData,strEvent);
-    }
     // 发送给当前客户端
     send(data,option={ binary: false ,fin:true},funCallback){
       try{
