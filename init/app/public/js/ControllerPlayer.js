@@ -50,6 +50,7 @@ export class ControllerPlayer extends EventTarget{
         if(this.$player.load){
             this.$player.src=objMedia.src;
             this.$player.load();
+            // this.$player.controls = false;
             if(objMedia.autoplay)return this.play();
             return true;
         }
@@ -57,6 +58,7 @@ export class ControllerPlayer extends EventTarget{
     }
     play(){
         if(!this.$player.play)return false;
+        this.$player.controls = true;
         this.$player.play().then(res=>{
             console.log(`[ControllerPlayer]$player is played`)
         }).catch(e=>{
@@ -66,7 +68,18 @@ export class ControllerPlayer extends EventTarget{
         })
 
     }
-    pause(){}
+    pause(){
+        if(!this.$player.pause)return false;
+        this.$player.pause && this.$player.pause();
+        return true;
+    }
+
+    // 关机不可操作
+    shutdown(){
+        if(!this.pause())return false
+        this.$player.controls = false;
+        return true;
+    }
     // 给player添加监听
     initPlayer($p){
         const that=this;

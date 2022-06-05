@@ -200,9 +200,10 @@ export class WSMediaCenter extends WSPlayerClient{
         console.log(`[WSMediaCenter]<timerPlay> from server (timeLeft)`,getDuration(v.timeLeft));
     }
     static eTimerPlayEnded(e){
-        const selfStatic=this;//由类静态触发
+        const selfStatic=e.dispatcher;//e.dispatcher类静态传输过来
         const timer=e.detail;
         console.warn("[播放时间结束！！]")
+        selfStatic.controller.shutdown();
     }
     // // 收藏夹更新
     // // 注意：此函数中的this=WebSocketKeepAlive，不能用

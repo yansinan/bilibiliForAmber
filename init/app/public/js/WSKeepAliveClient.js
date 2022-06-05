@@ -20,6 +20,8 @@ export class WSKeepAliveClient extends EventTarget{
     }
     static dispatchEvent(params){
         const self=this.self;
+        params=params || {};
+        params.dispatcher=self;
         self.wsDispatcher.dispatchEvent(params);
     };
     static initWebsocket(url,role,id){
