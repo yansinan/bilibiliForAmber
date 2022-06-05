@@ -9,14 +9,17 @@ class Timer{
     get timer(){return this.__timer};
     set timer(v){
         const that=this;
-        if(!v){
-            this.__timer && clearTimeout(this.__timer);
-            this.__timer=v;
+        if(!v){//暂停||停止计时
+            clearTimeout(this.__timer);
+            this.__timer=false;
             this.datePaused=new Date();
-            this.timePassed+=this.datePaused-this.dateStart;
-        }else{
-            if(!that.__timer){
+            this.__timePassed+=this.datePaused-this.dateResume;
+        }else{//开始||继续计时
+            if(that.__timer===false){
+                // 只有初次初始化
+                if(!that.dateStart)that.dateStart=new Date();
 
+                this.dateResume=new Date();
                 that.__timer=setTimeout(()=>{
                     that.stop();
                 },that.timeLeft)
@@ -26,14 +29,13 @@ class Timer{
                     debugger
                     throw e;
                 }
-                this.dateStart=new Date();
             }
         }
     }
     timeTotalMillsec=false;
-    timePassed=0;
-
+    __timePassed=0;
     dateStart=false;
+    dateResume=false;//回复计时时刻，用于计算实时timePassed
     datePaused=false;
     // 结束回调
     __cbStop=false;
@@ -41,19 +43,14 @@ class Timer{
     __cbStart=false;
 
     get isEnded(){return this.timeLeft<=0;}
-    get isTiming(){ return this.timer ? true : false ; }
+    get isTiming(){ return this.timer!==false ? true : false ; }
     get isPaused(){return this.datePaused && !this.isTiming ? true:false;}
-    // get timePassed(){
-    //     if(this.isTiming){
-    //         return new Date()-this.dateStart;
-    //     }else { //!this.isTiming
-    //         if(this.isPaused){
-    //             return this.datePaused-this.dateStart;
-    //         }else{ //应该是还没开始
-    //             return 0;
-    //         }
-    //     }        
-    // }
+    get timePassed(){
+        if(this.isTiming){
+            return this.__timePassed + (new Date()-this.dateResume);
+        }return this.__timePassed;
+    }
+    // set timePassed(v){this.__timePassed=v;}
     get timeLeft(){ return this.timeTotalMillsec-this.timePassed; }
     get percent(){return this.timePassed/this.timeTotalMillsec};
 
@@ -93,9 +90,6 @@ class Timer{
         if(inCBStop && (typeof inCBStop == "function"))this.__cbStop=inCBStop;
         if(cbPause && (typeof cbPause == "function"))this.__cbPause=cbPause;
         
-        // // 只有初次初始化
-        // if(!that.dateStart)that.dateStart=new Date();
-
         that.timer=true;
         return that;
     }
@@ -129,7 +123,7 @@ class TimerProgress extends Timer{
         const that=this;
         if(isNumber(v) && v!=0){
             that.__timeInteralCycle=v;
-            that.__timerInternal && clearInterval(that.__timerInternal);
+            clearInterval(that.__timerInternal);
             that.__timerInternal=setInterval(()=>{
                 try{
                     that.cbProgress && that.cbProgress(that);
@@ -143,10 +137,10 @@ class TimerProgress extends Timer{
     set timer(v){
         super.timer=v;
         if(!v){
-            this.__timerInternal && clearInterval(this.__timerInternal);
-            this.__timerInternal=v;
+            clearInterval(this.__timerInternal);
+            this.__timerInternal=false;
         }else{
-            if(!this.__timer)this.timeInteralCycle=this.__timeInteralCycle;
+            this.timeInteralCycle=this.__timeInteralCycle;
         }
     }
     get obj(){

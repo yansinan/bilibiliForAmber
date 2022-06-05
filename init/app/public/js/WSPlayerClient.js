@@ -26,6 +26,7 @@ export class WSPlayerClient extends WSDuplexAliveClient{
     static __playlist=false;//播放列表
     static __listFavorites=[];//收藏夹列表
     static __objVideo={};//当前播放器视频
+    static __timerPlay={};//播放计时器
     static get playlist(){
         return this.__playlist;
     }
@@ -50,6 +51,8 @@ export class WSPlayerClient extends WSDuplexAliveClient{
         this.__objVideo=v;
         this.dispatchEvent(new CustomEvent("UPDATE_VIDEO",{detail:this.__objVideo}))
     }
+    static get timerPlay(){ return this.__timerPlay; }
+    static set timerPlay(v){ this.__timerPlay=v || this.__timerPlay; }
     // 状态更新：检查dictClients
     static updateStatus(idClient,objStatus){
         super.updateStatus(idClient,objStatus);
@@ -96,7 +99,13 @@ export class WSPlayerClient extends WSDuplexAliveClient{
                 const selfStatic=e.currentTarget.constructor;
                 // 服务器上的播放列表
                 selfStatic.listFavorites=e.detail.data;
-                debugger
+            })
+            client.addEventListener("SERVER_RETURN_TIMER_PLAY",(e)=>{
+                // e.currentTarget 被实例的最终继承类的server对象{id==server}
+                const selfStatic=e.currentTarget.constructor;
+                // 服务器上的播放列表
+                selfStatic.timerPlay=e.detail.data.timer;
+                selfStatic.dispatchEvent(new CustomEvent("TIMER_PLAY_"+e.detail.data.event,{detail:selfStatic.timerPlay}))
             })
             // client.addEventListener("SERVER_RETURN_PLAYER_COMMAND",(e)=>{
             //     // 服务器上的播放列表
@@ -129,6 +138,8 @@ export class WSMediaCenter extends WSPlayerClient{
         // this.addEventListener("UPDATE_PLAYLIST",this.eUpdatePlaylist)
         // this.addEventListener("UPDATE_FAVORITES",this.eUpdateFavorites)
         // this.addEventListener("UPDATE_VIDEO",this.eUpdateVideo)
+        // this.addEventListener("TIMER_PLAY_TIME_PROGRESS",this.eTimerPlayProgress);
+        this.addEventListener("TIMER_PLAY_TIME_OUT",this.eTimerPlayEnded);
     }
 
     // // // 播放列表更新
@@ -183,7 +194,16 @@ export class WSMediaCenter extends WSPlayerClient{
 
         super.objVideo=v;
     }
-
+    // 播放计时器
+    static set timerPlay(v){
+        super.timerPlay=v;
+        console.log(`[WSMediaCenter]<timerPlay> from server (timeLeft)`,v.timeLeft);
+    }
+    static eTimerPlayEnded(e){
+        const selfStatic=this;//由类静态触发
+        const timer=e.detail;
+        console.warn("[播放时间结束！！]")
+    }
     // // 收藏夹更新
     // // 注意：此函数中的this=WebSocketKeepAlive，不能用
     // static eUpdateFavorites(e){
