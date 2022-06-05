@@ -1,6 +1,6 @@
 import {WSKeepAliveClient,WSMsg,WSDuplexAliveClient} from './WSKeepAliveClient.js';
 import {ControllerPlayer} from './ControllerPlayer.js';
-
+import { getDuration } from './Timer.js';
 export class WSPlayerClient extends WSDuplexAliveClient{
     
     static initWebsocket(MY_ROLE,MY_ID){
@@ -197,7 +197,7 @@ export class WSMediaCenter extends WSPlayerClient{
     // 播放计时器
     static set timerPlay(v){
         super.timerPlay=v;
-        console.log(`[WSMediaCenter]<timerPlay> from server (timeLeft)`,v.timeLeft);
+        console.log(`[WSMediaCenter]<timerPlay> from server (timeLeft)`,getDuration(v.timeLeft));
     }
     static eTimerPlayEnded(e){
         const selfStatic=this;//由类静态触发

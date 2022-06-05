@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-04 07:15:17
+ * @Last Modified time: 2022-06-04 23:27:40
  */
 'use strict';
 const url = require("url");
@@ -161,7 +161,8 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
         // 通知停止播放
         
         // 通知客户端同步时间
-        wsWrapper.broadcastTo("*",manager.timerPlay.obj,"event","SERVER_RETURN_TIMER_PLAY");
+        const objDataToSend=WSMsg.msgTo("server","*",{timer:manager.timerPlay.obj,event:e.event},"SERVER_RETURN_TIMER_PLAY");
+        wsWrapper.broadcastTo("*",objDataToSend);
     })
     // this.timerPlay.addEventListener(TimerDispatcher.TIME_PAUSE,(e)=>{
     //     let timer=e.target
@@ -176,11 +177,12 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
         // this==timerDispatcher
         console.log(`[ControllerPlaylist.timerPlay]progress=>${timer.timePassed}`);
         // 通知客户端同步时间
-        wsWrapper.broadcastTo("*",manager.timerPlay.obj,"event","SERVER_RETURN_TIMER_PLAY");
+        const objDataToSend=WSMsg.msgTo("server","*",{timer:manager.timerPlay.obj,event:e.event},"SERVER_RETURN_TIMER_PLAY");
+        wsWrapper.broadcastTo("*",objDataToSend);
     })
     timerPlay.start();
     // 需要返回数据
-    return this.helperReturnEvent(manager.timerPlay.obj,"SERVER_RETURN_TIMER_PLAY")
+    return this.helperReturnEvent({timer:manager.timerPlay.obj,event:TimerDispatcher.TIME_START},"SERVER_RETURN_TIMER_PLAY")
   }
   //  // "getPlayerNow"——获取当前视频
   // "setPlayerNow"——请求播放某个视频
