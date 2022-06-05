@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:49:41 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-05 10:06:13
+ * @Last Modified time: 2022-06-05 10:32:56
  */
 // 用于播放列表;
 const {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection}  = require("./playlist");
@@ -211,8 +211,8 @@ class ControllerPlaylist extends ArrPlaylist{
           data:{},
           target:"",
         }
-        const vNowClient=e.data;
-        const srcClientPlayerNow=vNowClient.src;
+        const vDataClient=e.data;
+        const srcClientPlayerNow=vDataClient.src;
         // 同步视频播放状态
         let videoClientPlayerNow=manager.findBySrc(srcClientPlayerNow);
         if(!videoClientPlayerNow){
@@ -220,46 +220,50 @@ class ControllerPlaylist extends ArrPlaylist{
           return;
         }
         // 同步
-        videoClientPlayerNow.timePlayback=vNowClient.currentTime;
-        videoClientPlayerNow.played=vNowClient.ended;
-        videoClientPlayerNow.ended=vNowClient.ended;
-        videoClientPlayerNow.paused=vNowClient.paused;
-        videoClientPlayerNow.volume=vNowClient.volume;
-    
+        // TODO:处理seek的情况
+        videoClientPlayerNow.played=vDataClient.ended;
+        videoClientPlayerNow.ended=vDataClient.ended;
+        videoClientPlayerNow.paused=vDataClient.paused;
+        videoClientPlayerNow.volume=vDataClient.volume;
         // 单个视频播放结束
         if(event=="ended"){
-          // videoClientPlayerNow.played=true;
-          // 考虑是否下一个
-          res.event="UPDATE_STATUS";
-          res.data.objVideo=manager.next;
-          // 这里开启休息?
-        //   if(!res.data.objVideo || manager.isTimeUp)debugger;
-          if(manager.isExtraEnded){
-            manager.isResting=true;
-          }else if(!res.data.objVideo)debugger;
+            // videoClientPlayerNow.played=true;
+            // 考虑是否下一个
+            res.event="UPDATE_STATUS";
+            res.data.objVideo=manager.next;
+            // 这里开启休息?
+            //   if(!res.data.objVideo || manager.isTimeUp)debugger;
+            if(manager.isExtraEnded){
+                manager.isResting=true;
+            }else if(!res.data.objVideo)debugger;
         }
-        // 视频正在播放
-        if(event=="playing" || event=="pause" || event=="play" || event=="loadeddata"){
-          // 通知其他人
-          // videoClientPlayerNow.isNow=true;
-          manager.now=videoClientPlayerNow; //只改变了__idxNow 和 played=false
-          //当播放准备开始时(之前被暂停或者由于数据缺乏被暂缓)被触发
-          if(event=="loadeddata"){
+        
+        if(event=="loadeddata"){
             res.event="UPDATE_STATUS";
             res.target="*";
-          }
-          // 播放即计时；计时器会自动通知前端开始计时
-          if(event=="playing" || event=="play"){
-            const resPlay=manager.playNow();
-          }
-          // 暂停则暂停计时；计时器会自动通知前端恢复当前计时
-          if(event=="pause"){
-            const resPause=manager.pauseNow();
-          }
-          // 添加到结果
-          res.data.objVideo=videoClientPlayerNow;
-          res.data.objPlaylist=manager.obj;//播放列表
+        }else{
+            // 播放时间只在这些情况同步
+            videoClientPlayerNow.timePlayback=vDataClient.currentTime;
+        }
     
+
+        // 视频正在播放
+        if(event=="playing" || event=="pause" || event=="play" || event=="loadeddata"){
+            // 通知其他人
+            // videoClientPlayerNow.isNow=true;
+            manager.now=videoClientPlayerNow; //只改变了__idxNow 和 played=false
+            //当播放准备开始时(之前被暂停或者由于数据缺乏被暂缓)被触发
+            // 播放即计时；计时器会自动通知前端开始计时
+            if(event=="playing" || event=="play"){
+                const resPlay=manager.playNow();
+            }
+            // 暂停则暂停计时；计时器会自动通知前端恢复当前计时
+            if(event=="pause"){
+                const resPause=manager.pauseNow();
+            }
+            // 添加到结果
+            res.data.objVideo=videoClientPlayerNow;
+            res.data.objPlaylist=manager.obj;//播放列表    
         }
         return res;
     }
