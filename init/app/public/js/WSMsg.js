@@ -2,21 +2,35 @@
  * @Author: dr 
  * @Date: 2022-05-30 07:47:03 
  * @Last Modified by: dr
- * @Last Modified time: 2022-05-30 07:58:26
+ * @Last Modified time: 2022-06-04 23:57:11
  */
 // 标准msg类，用于websocket通信
-export class WSMsg{
-    static jsonToAll(from,data,to="*",inType=""){
-        return this.msgToAll(from,data,to="*",inType="").json;
+// type="command"   执行函数
+// event    服务器事件
+// 
+class WSMsg{
+    // 发送给某人
+    static jsonTo(from,to,data,inEvent=false){
+        return this.msgTo(from,to || "*",data,inEvent).json;
     }
-    static msgToAll(from,data,to="*",inType=""){
-        let type=inType;
+    static jsonToAll(from,data,inEvent=false){
+        return this.msgTo(from,"*",data,inEvent).json;
+    }
+    static msgTo(from,to="*",data,inEvent=false){
+        let type="unknown";
+        let event = undefined;
         if(data.command)type="command";
+        if(data.event || inEvent){
+            type="event";
+            event=inEvent || data.event;
+        }
+
         return new WSMsg({
             id:from,
             target:to,
             type,
             data,
+            event,
         })
     }
 
@@ -39,4 +53,7 @@ export class WSMsg{
         return JSON.stringify(obj)
     }
 }
-export const WSMessage=WSMsg;
+const WSMessage=WSMsg;
+
+// module.exports = {WSMessage,WSMsg};
+export {WSMsg,WSMessage};
