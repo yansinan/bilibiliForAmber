@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:49:41 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-05 01:41:00
+ * @Last Modified time: 2022-06-05 02:19:46
  */
 // 用于播放列表;
 const {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection}  = require("./playlist");
@@ -26,8 +26,10 @@ class ControllerPlaylist extends ArrPlaylist{
     dateLastPlayed=false;//Date
     // 播放计时器
     timerPlay=false;
+    cbTimerPlay=false;
     // 休息计时器
     timerResting=false;
+    cbTimerResting=false;
     //与服务器同步频率
     timerInternalSync=false;
 
@@ -94,10 +96,37 @@ class ControllerPlaylist extends ArrPlaylist{
     resetTimerPlay(strTimeTotal,timeInteralCycle=1000){
         const that=this;
         that.timerPlay=new TimerDispatcher(strTimeTotal,timeInteralCycle);
+        function eTimer(that,e,timer){
+            Promise.resolve(that.cbTimerPlay && that.cbTimerPlay("PLAY",e.event,timer)).then(res=>{
+
+            }).catch(err=>{
+                debugger
+            })
+        }
+        that.timerPlay.addEventListener(TimerDispatcher.TIME_OUT,(e)=>{
+            let timer=e.target;// this==timerDispatcher
+            // 通知停止播放
+            
+            // 通知客户端同步时间
+            eTimer(that,e,timer);
+        })
+        // this.timerPlay.addEventListener(TimerDispatcher.TIME_PAUSE,(e)=>{
+        //     let timer=e.target // this==timerDispatcher
+        //     that.cbTimerPlay && that.cbTimerPlay("PLAY",e.event,timer);
+        // })
+        that.timerPlay.addEventListener(TimerDispatcher.TIME_PROGRESS,(e)=>{
+            let timer=e.target;// this==timerDispatcher
+            eTimer(that,e,timer);
+        })
+        if(that.isResting)this.timerPlay.start();
         return that.timerPlay;
     }
-    get isResting(){}
-    get isTimeUp(){}
+    get isResting(){
+        return true;
+    }
+    get isTimeUp(){
+        return this.timerPlay?this.timerPlay.isEnded:false;
+    }
     get isExtra(){}
     get isExtraLoop(){}
     

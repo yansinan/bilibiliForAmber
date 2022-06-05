@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-05 01:41:03
+ * @Last Modified time: 2022-06-05 02:22:42
  */
 'use strict';
 const url = require("url");
@@ -153,34 +153,16 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
   async resetTimerPlay(){
     const {wsWrapper,app,ws,manager}=this.helperConst(this);
     const timerPlay=manager.resetTimerPlay(1000*20,1000);
-    timerPlay.addEventListener(TimerDispatcher.TIME_OUT,(e)=>{
-        let timer=e.target
-        // this==timerDispatcher
-        console.log(`[ControllerPlaylist.timerPlay]ended=>${timer.timePassed}`);
-        const resToSend=wsWrapper.helperReturnEvent(manager.timerPlay.obj,"SERVER_RETURN_TIMER_PLAY")
-        // 通知停止播放
-        
-        // 通知客户端同步时间
-        const objDataToSend=WSMsg.msgTo("server","*",{timer:manager.timerPlay.obj,event:e.event},"SERVER_RETURN_TIMER_PLAY");
-        wsWrapper.broadcastTo("*",objDataToSend);
-    })
-    // this.timerPlay.addEventListener(TimerDispatcher.TIME_PAUSE,(e)=>{
-    //     let timer=e.target
-    //     this
-    //     debugger;
-    //     setTimeout(() => {
-    //         that.timerPlay.start();
-    //     }, 1000*10);
-    // })
-    timerPlay.addEventListener(TimerDispatcher.TIME_PROGRESS,(e)=>{
-        let timer=e.target
-        // this==timerDispatcher
-        console.log(`[ControllerPlaylist.timerPlay]progress=>${timer.timePassed}`);
-        // 通知客户端同步时间
-        const objDataToSend=WSMsg.msgTo("server","*",{timer:manager.timerPlay.obj,event:e.event},"SERVER_RETURN_TIMER_PLAY");
-        wsWrapper.broadcastTo("*",objDataToSend);
-    })
-    timerPlay.start();
+
+    async function cbTimer(nameTimer,event,timer){
+      console.log(`[ControllerPlaylist.timerPlay][${event}]=>${timer.timePassed}`);
+      // 通知客户端同步时间
+      const objDataToSend=WSMsg.msgTo("server","*",{timer:manager.timerPlay.obj,event:event},"SERVER_RETURN_TIMER_"+nameTimer.toUpperCase());
+      wsWrapper.broadcastTo("*",objDataToSend);
+    }
+    app.playManager.cbTimerPlay=cbTimer;
+    app.playManager.cbTimerResting=cbTimer;
+
     // 需要返回数据
     return this.helperReturnEvent({timer:manager.timerPlay.obj,event:TimerDispatcher.TIME_START},"SERVER_RETURN_TIMER_PLAY")
   }
