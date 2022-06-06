@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-06 01:09:53
+ * @Last Modified time: 2022-06-06 10:19:12
  */
 'use strict';
 const url = require("url");
@@ -72,10 +72,21 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
         // res.event  res.data
         // 如果需要返回数据给客户端
         if(res && res.event){
-          wsWrapper.send(WSMsg.jsonTo("server",wsWrapper.id,res.data,res.event),{isBinary:false,fin:true},(e)=>{
-            // e==undefined
-            console.log(`[SERVER] Replied <${res.event}> to ${ws.wrapper.id}:`)
-          });//data可以是对象或者json字符串
+          // wsWrapper.send(WSMsg.jsonTo("server",wsWrapper.id,res.data,res.event),{isBinary:false,fin:true},(e)=>{
+          //   // e==undefined
+          //   console.log(`[SERVER] Replied <${res.event}> to ${ws.wrapper.id}:`)
+          // });//data可以是对象或者json字符串
+          res.target=res.target || wsWrapper.id;
+          const objDataToSend=WSMsg.msgTo("server",res.target,res.data,res.event);
+          if(res.target!="*"){
+            wsWrapper.send(objDataToSend,{isBinary:false,fin:true},(e)=>{
+              // e==undefined
+              console.log(`[SERVER][checkCommand] dispatch <${res.event}>(${Object.keys(res.data)}) to ${res.target}:`)
+            })
+          }else{
+            wsWrapper.broadcastTo("*",objDataToSend,res.event);
+            console.log(`[SERVER][checkCommand] dispatch <${res.event}>(${Object.keys(res.data)}) to ${res.target}:`)
+          }
         }
       }).catch(err=>{
         debugger;
@@ -165,12 +176,12 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
   async resetTimerPlay(){ debugger; }
   // 准备弃用：新的休息计时器
   async resetTimerReststing(inTimeResting){debugger}
-  // 强制现在休息：新的休息计时器:manager only
+  // 强制现在休息：新的休息计时器:manager || player
   async restNow(inTimeResting){
     const {wsWrapper,app,ws,manager}=this.helperConst(this);
     const dataReturn=manager.restNow(inTimeResting || manager.timeResting);
     // 需要返回数据
-    return this.helperReturnEvent(dataReturn);
+    return this.helperReturnEvent(dataReturn,"UPDATE_STATUS","*");
   }
   // 可以准备播放了（需要输入播放时间）:manager only
   async readyToPlay(inTimePlay){
@@ -178,7 +189,7 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     if(!inTimePlay)debugger;
     const dataReturn=manager.readyToPlay(inTimePlay);
     // 需要返回数据
-    return this.helperReturnEvent(dataReturn);
+    return this.helperReturnEvent(dataReturn,"UPDATE_STATUS","*");
   }
   // 请求继续播放 
   async requestPlayExtra(){
@@ -186,7 +197,7 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     let resVideo=manager.playExtra();
     console.log(`[requestPlayExtra]请求额外播放resVideo=>`,resVideo)
     if(!resVideo)return;
-    else return this.helperReturnEvent({objVideo:resVideo,objPlayList:manager.obj,event:"REQUEST_PLAY_EXTRA"},"UPDATE_STATUS")
+    else return this.helperReturnEvent({objVideo:resVideo,objPlayList:manager.obj,event:"REQUEST_PLAY_EXTRA"},"UPDATE_STATUS","*")
   }
   //  // "getPlayerNow"——获取当前视频
   // "setPlayerNow"——请求播放某个视频
@@ -222,12 +233,14 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     const manager=app.playManager;
     return {wsWrapper,app,ws,manager,idClientFrom:wsWrapper.id};
   }
-  helperReturnEvent(data,event="UPDATE_STATUS"){
-    // 需要返回数据
-    return {
+  helperReturnEvent(data,event="UPDATE_STATUS",inTarget){
+    const obj={
       event,
       data,
     }
+    if(inTarget)obj.target=inTarget;
+    // 需要返回数据
+    return obj;
   }
   // 服务器根据指令查找客户端触发的事件
   checkEvent(inMsg){
