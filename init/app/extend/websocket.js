@@ -201,7 +201,8 @@ class WSClientWrapper extends events.EventEmitter{
       return this.constructor.getlistRoleMember(inRole,isSame)
     }
     broadcastTo(inRole="*",inData,strType,strEvent){
-      return this.constructor.broadcastTo(inRole,inData,strEvent);
+      inData.type=inData.type || strType;
+      return this.constructor.broadcastTo(inRole,inData,strEvent || strType);
     }
     // // 广播到xxx
     // broadcastTo(inRole="*",inData,strType,strEvent){
