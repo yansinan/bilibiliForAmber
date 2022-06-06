@@ -290,7 +290,7 @@ export class WSMediaCenter extends WSPlayerClient{
             this.$timerContainer && this.$timerContainer.classList.add("resting");
             this.controller.shutdown();
         }
-        if(super.timerResting.isEnded){
+        if(super.timerResting.isEnded || super.timerResting.isPaused){
             // 隐藏休息计时器;
             this.$timerContainer && this.$timerContainer.classList.remove("resting");
         }

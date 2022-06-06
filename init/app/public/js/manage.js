@@ -8,7 +8,8 @@ const MY_ROLE="parent";
 // 用于与服务器通信：处理信息，发布命令
 class WSVideoPlayTimeManager extends WSMediaCenter{
     static initWebsocket(MY_ID){
-        super.initWebsocket(MY_ROLE,MY_ID) 
+        super.initWebsocket(MY_ROLE,MY_ID);
+        this.initUI();
         return this;
     }
 
@@ -16,7 +17,22 @@ class WSVideoPlayTimeManager extends WSMediaCenter{
         const controller=super.controller
         const that=this;
         return controller;
-    }; 
+    };
+    // 按钮功能
+    static initUI(){
+        const selfStatic=this;
+        this.$bnRestNow=window.$bnRestNow;
+        this.$bnReadyToPlay=window.$bnReadyToPlay;
+        this.$bnRestNow.addEventListener("click",(e)=>{
+            let timer=e.target.parentElement.querySelector("input").value;
+            selfStatic.command("restNow",[1000*30]);
+        })
+        this.$bnReadyToPlay.addEventListener("click",(e)=>{
+            let timer=e.target.parentElement.querySelector("input").value;
+            selfStatic.command("readyToPlay",[1000*10]);
+        })
+
+    }
 }
 nunjucks.configure('/public', { autoescape: true });
 // 初始化

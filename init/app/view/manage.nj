@@ -15,5 +15,26 @@
         <button class="btn btn-outline-info" type="button" data-bs-toggle="offcanvas" data-bs-target=".playlist.offcanvas" aria-controls="offcanvasExample">
             播放列表
         </button>
+        <div class="timerControl">
+            {# 播放时长设定 #}
+            <div class="readyToPlay input-group input-group-lg mb-3">
+                <span class="input-group-text">观看时长</span>
+                <span class="input-group-text">秒</span>
+                <input type="text" class="form-control" value="{{1000*10}}" placeholder="输入计时器时间" aria-label="Recipient's username" aria-describedby="basic-addon2">
+                <button id="$bnReadyToPlay" class="btn btn-outline-warning btn-lg" type="button" aria-controls="offcanvasExample">
+                    允许播放
+                </button>
+            </div>
+            {# 休息时长设定 #}
+            <div class="restNow input-group input-group-lg mb-3">
+                <span class="input-group-text">休息时长</span>
+                <span class="input-group-text">秒</span>
+                <input type="text" class="form-control" value="{{1000*30}}" placeholder="输入计时器时间" aria-label="Recipient's username" aria-describedby="basic-addon2">
+                <button id="$bnRestNow" class="btn btn-outline-danger btn-lg" type="button" aria-controls="offcanvasExample">
+                    强制休息
+                </button>
+            </div>
+
+        </div>
     </div>
 {% endblock %}

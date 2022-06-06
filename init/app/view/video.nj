@@ -217,6 +217,7 @@
 
                 }
                 #}
+                function setDragger() {}
                 function reset() {
 
                     TweenMax.set([circleDragger, allGrouped], {
