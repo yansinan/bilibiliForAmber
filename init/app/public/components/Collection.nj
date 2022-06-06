@@ -9,8 +9,8 @@
     {% set templateController %}
         {# 添加&播放按钮 #}
         <div class="controller">
-            <button id="$bnFavorite" onclick="addFavorite({{video.src}})" type="button" class="btn btn-outline-primary">收藏</button>
-            <button type="button" onclick="eClickPlayCollection('{{objCollection.ids.bvid}}')" class="btn btn-outline-primary">播放</button>
+            <button id="$bnFavorite" onclick="addFavorite({{video.src}})" type="button" class="favorite btn btn-outline-secondary btn-lg"><i class="bi-heart-fill"></i></button>
+            <button type="button" onclick="eClickPlayCollection('{{objCollection.ids.bvid}}')" class="play btn btn-outline-primary btn-lg"><i class="bi-play-fill"></i></button>
         </div>
     {% endset %}
     {{CardVideo(objCollection,"cover",templateController)}}
@@ -21,8 +21,8 @@
 {% set templateController %}
     {# 添加&播放按钮 #}
     <div class="controller">
-        <button id="$bnFavorite" onclick="addFavorite({{video.src}})" type="button" class="btn btn-outline-primary">收藏</button>
-        <button type="button" onclick="eClickPlayCollection('{{objCollection.ids.bvid}})'" class="btn btn-outline-primary">播放</button>
+        <button id="$bnFavorite" onclick="addFavorite({{video.src}})" type="button" class="favorite btn btn-outline-secondary btn-lg"><i class="bi-heart-fill"></i></button>
+        <button type="button" onclick="eClickPlayCollection('{{objCollection.ids.bvid}})'" class="play btn btn-outline-primary btn-lg"><i class="bi-play-fill"></i></button>
     </div>
 {% endset %}
 <div class="collection" style="">

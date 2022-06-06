@@ -51,6 +51,22 @@ body{
 .player .centeredVideo{
     width:100%;
 }
+.player .playControl{
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+}
+.player .playControl .btn{
+    justify-content: center;
+    align-items: center;
+    flex:1 1 auto;
+    align-items: center;
+    margin: 1rem 1rem;
+}
+.player .playControl .playlist{
+    display: flex;
+    flex:2 1 auto;
+}
 .player .playerOverlay{
     display: none;
     flex-direction: row;
@@ -102,6 +118,23 @@ body{
 .collection .cover{
     display: flex;
     flex: 0 0 auto;
+}
+/* 控制按钮 */
+.collection .card .controller{
+    display: flex;
+    justify-content: space-evenly;
+}
+.collection .card .controller .btn{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 0 1 40%;
+    margin: 1rem 0;
+    height: 3rem;
+}
+.collection .card .controller .btn.play{
+    font-size: 2rem;
+    line-height: 1;
 }
 .collection .list.videos{
     display:flex;

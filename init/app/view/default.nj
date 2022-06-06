@@ -54,9 +54,6 @@
                 {# 播放器 #}
                 <div id="$controllerPlayer" class="row player">
                     {% include "./player.nj" %}
-                    <button class="btn btn-outline-info" type="button" data-bs-toggle="offcanvas" data-bs-target=".playlist.offcanvas" aria-controls="offcanvasExample">
-                        播放列表
-                    </button>
                 </div>
             {% endblock %}
             
