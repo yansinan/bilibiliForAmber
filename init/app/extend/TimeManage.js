@@ -142,14 +142,16 @@ class TimerProgress extends Timer{
         if(isNumber(v) && v!=0){
             that.__timeInteralCycle=v;
             clearInterval(that.__timerInternal);
-            that.__timerInternal=setInterval(()=>{
-                try{
-                    that.cbProgress && that.cbProgress(that);
-                }catch(e){
-                    debugger
-                    throw e;
-                }
-            },that.__timeInteralCycle)
+            if(this.isTiming){
+                that.__timerInternal=setInterval(()=>{
+                    try{
+                        that.cbProgress && that.cbProgress(that);
+                    }catch(e){
+                        debugger
+                        throw e;
+                    }
+                },that.__timeInteralCycle)
+            }
         }
     }
     set timer(v){
