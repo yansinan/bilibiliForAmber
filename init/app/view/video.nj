@@ -2,7 +2,313 @@
 {% block filesPrivate %}
     {# js主程序 #}
     <script type="module" src='/public/js/video.js'></script>
+    <div class="container">
+    {# 沙漏动画用 #}
+    <script src='//cdnjs.cloudflare.com/ajax/libs/gsap/1.17.0/TweenMax.min.js'></script>
+    {# <script src='https://cdnjs.cloudflare.com/ajax/libs/gsap/1.17.0/utils/Draggable.min.js'></script> #}
+    <script src='/public/assets/Physics2DPlugin.min.js'></script>
 {% endblock %}
 
 
 
+{% block overlays %}
+<div class="offcanvasSandglass offcanvas offcanvas-bottom show" tabindex="-1" id="offcanvasSandglass" aria-labelledby="offcanvasBottomLabel">
+  <div class="offcanvas-header">
+    {# <h5 class="offcanvas-title" id="offcanvasBottomLabel">Offcanvas bottom</h5> #}
+    {# <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button> #}
+  </div>
+  <div class="offcanvas-body small containerSandglass">
+        <svg version="1.1" xmlns="https://www.w3.org/2000/svg" xmlns:xlink="https://www.w3.org/1999/xlink" xmlns:a="https://ns.adobe.com/AdobeSVGViewerExtensions/3.0/" x="0px" y="0px" width="600px" height="600px" viewBox="0 0 600 600" enable-background="new 0 0 600 600" xml:space="preserve">
+            <defs>
+                <circle id="grain" cx="0" cy="0" r="2" fill="antiquewhite" />
+                <clipPath id="topMask">
+                    <path class="topMask" fill="#6D00BF" d="M316.7,266.3c-0.2,0.1-3.7,1.5-4.8,2.5c0,0,0,0,0,0.1c-1.8,1.5-3.2,4.5-3.2,7.1l-1.6,0l-1.4,0c0-2.6-1.4-5.6-3.2-7.1c0,0,0-0.1,0-0.1c-1.1-1-4.6-2.5-4.8-2.5C237.1,249.5,195,174,188,91h119h119.3C419.3,174,377.2,249.5,316.7,266.3z" />
+
+                </clipPath>
+                <clipPath id="botMask">
+                    <path class="botMask" fill="#6D00BF" d="M316.7,283.7c-0.2-0.1-3.7-1.5-4.8-2.5c0,0,0,0,0-0.1c-1.8-1.5-3.2-4.5-3.2-7.1l-1.6,0l-1.4,0c0,2.6-1.4,5.6-3.2,7.1c0,0,0,0.1,0,0.1c-1.1,1-4.6,2.5-4.8,2.5C237.1,300.5,195,376,188,459h119h119.3C419.3,376,377.2,300.5,316.7,283.7z" />
+
+                </clipPath>
+            </defs>
+
+            <g class="allGrouped">
+                <g clip-path="url(#topMask)">
+                    <rect class="topSand" x="0" y="90" fill="#F7E0B7" width="600" height="185" />
+                </g>
+                <g clip-path="url(#botMask)">
+                    <ellipse class="bottomSand" fill="#F7E0B7" cx="307.5" cy="580" rx="47.5" ry="120" />
+                </g>
+                <rect class="top" x="175" y="70" fill="#F1AF31" width="263" height="21" />
+                <line class="drip" fill="none" stroke="#F7E0B7" stroke-width="2" stroke-miterlimit="10" x1="307" y1="275" x2="307" y2="460" />
+                <path class="body" opacity="0.23" fill="#FFFFFF" d="M432.2,459H180.8c4.3-90,49.8-165,108.7-175.2c6.1-1,10.3-5.2,10.3-8.8c0-3-4.2-7.8-10.3-8.8C230.6,256,185.2,180.5,180.8,91h251.3c-4.3,89.6-49.7,166.3-108.8,175.2c-6,0.9-10.2,6.1-10.2,8.8c0,2.7,4.3,7.9,10.2,8.8C382.5,292.7,427.8,369,432.2,459z" />
+
+                <path class="topShadow" fill="#121212" opacity="0.12" d="M432.5,91h-252c0.3,4.1,0.8,8.8,1.4,14h249.3C432,98.3,432.2,95,432.5,91z" />
+                <path class="botShadow" fill="#121212" opacity="0" d="M432.5,459h-252c0.3-4.1,0.8-8.8,1.4-14h249.3C432,451.7,432.2,455,432.5,459z" />
+
+                <path class="rightShine" opacity="0.10" fill="#FFFFFF" d="M316.6,283.8c-5.2-1.2-8-6.1-8-8.8c0-2.7,2.8-7.5,8-8.8c58.6-14,105.6-87,106.5-175.2h-22.8c-3.6,85.6-38.3,168.8-102.8,177.2c0,0,8,0.7,8,6.8c0,6.2-8,6.8-8,6.8c64.5,8.3,99.2,91.6,102.8,177.2h22.8C422.3,370.8,375.3,297.8,316.6,283.8z" />
+                <path class="leftShine" opacity="0.28" fill="#FFFFFF" d="M297,283.8c5.2-1.2,8-6.1,8-8.8c0-2.7-2.8-7.5-8-8.8c-58.6-14-105.6-87-106.5-175.2h22.8c3.6,85.6,38.3,168.8,102.8,177.2c0,0-8,0.7-8,6.8c0,6.2,8,6.8,8,6.8c-64.5,8.3-99.2,91.6-102.8,177.2h-22.8C191.4,370.8,238.4,297.8,297,283.8z" />
+
+                <g class="grainGroup">
+                    <use xlink:href="#grain" x="0" y="0" />
+                    <use xlink:href="#grain" x="0" y="0" />
+                    <use xlink:href="#grain" x="0" y="0" />
+                    <use xlink:href="#grain" x="0" y="0" />
+                    <use xlink:href="#grain" x="0" y="0" />
+                    <use xlink:href="#grain" x="0" y="0" />
+                    <use xlink:href="#grain" x="0" y="0" />
+                    <use xlink:href="#grain" x="0" y="0" />
+                </g>
+                <rect class="bottom" x="175" y="459" fill="#F1AF31" width="263" height="21" />
+            </g>
+            <circle class="circleDragger" cx="300" cy="300" r="300" opacity="0" />
+
+        </svg>
+        <script>
+            initSandglass(30,0);
+            function initSandglass(timeTotal,timeNow=0){
+                var xmlns = "http://www.w3.org/2000/svg",
+                    select = function(s) {return document.querySelector(s);},
+                    selectAll = function(s) {return document.querySelectorAll(s);},
+                    container = select('.containerSandglass'),
+                    topSand = select('.topSand'),
+                    bottomSand = select('.bottomSand'),
+                    drip = select('.drip'),
+                    allGrouped = select('.allGrouped'),
+                    leftShine = select('.leftShine'),
+                    rightShine = select('.rightShine'),
+                    topShadow = select('.topShadow'),
+                    botShadow = select('.botShadow'),
+                    circleDragger = select('.circleDragger'),
+                    allGrains = selectAll('.grainGroup use'),
+                    grainGroup = select('.grainGroup'),
+                    grainIsPaused = false;
+
+                var sandTime = timeTotal;
+                var timeLeft = 0;
+                var playhead = 0;
+                //center the container cos it's pretty an' that
+                TweenMax.set(container, {
+                    position: 'absolute',
+                    top: '50%',
+                    left: '50%',
+                    xPercent: -50,
+                    yPercent: -50
+                })
+
+
+                TweenMax.set(botMask, {
+                    x: '-=1'
+                })
+                TweenMax.set(allGrouped, {
+                    svgOrigin: '306.5 275'
+                })
+                TweenMax.set(circleDragger, {
+                    transformOrigin: '50% 50%'
+                })
+                TweenMax.set(drip, {
+                    drawSVG: '0% 0%'
+                })
+
+                var grainTl = new TimelineMax();
+
+                var tl = new TimelineMax({
+                    repeat: 0,
+                    onComplete: pauseGrains
+                });
+                tl.to(drip, 1, {
+                        drawSVG: '100% 0%',
+                        ease: Expo.easeIn
+                    })
+                    .addCallback(createGrains)
+                    .to(topSand, sandTime, {
+                        attr: {
+                            y: '+=189'
+                        },
+                        ease: Linear.easeNone
+                    })
+                    .to(bottomSand, sandTime, {
+                        attr: {
+                            cy: '-=165',
+                            rx: '+=200'
+                        },
+                        transformOrigin: '50% 50%',
+                        ease: Linear.easeNone
+                    }, '-=' + sandTime)
+                    .fromTo(grainGroup, sandTime, {
+                        x: 307,
+                        y: 465
+                    }, {
+                        y: 296,
+                        ease: Linear.easeNone
+                    }, '-=' + sandTime)
+                    .addCallback(pauseGrains)
+                    .to(drip, 1, {
+                        drawSVG: '100% 100%',
+                        ease: Linear.easeNone
+                    })
+                    .addCallback(setDragger, '+=0')
+
+                .to(leftShine, 1, {
+                        alpha: 0.1,
+                        ease: Linear.easeNone
+                    })
+                    .to(rightShine, 1, {
+                        alpha: 0.28,
+                        ease: Linear.easeNone
+                    }, '-=1')
+
+                .to(topShadow, 1, {
+                        alpha: 0,
+                        ease: Linear.easeNone
+                    }, '-=1')
+                    .to(botShadow, 1, {
+                        alpha: 0.12,
+                        ease: Linear.easeNone
+                    }, '-=1')
+
+                .to(bottomSand, 1, {
+                    attr: {
+                        cy: '-=40'
+                    },
+                    ease: Linear.easeNone
+                }, '-=1')
+
+                {# 
+                var myDraggable = Draggable.create(circleDragger, {
+                    type: 'rotation',
+                    onDrag: onDrag,
+                    throwProps: true,
+                    onThrowUpdate: onDrag,
+                    snap: [180],
+                    minDuration: 2,
+                    //bounds:{minRotation:0, maxRotation:180},
+                    onComplete: reset,
+                    onPress: onPress,
+                    onThrowComplete: reset,
+                    overshootTolerance: 0
+                })
+                myDraggable[0].disable();
+
+                function onPress() {
+                    playhead = tl.time();
+                }
+
+                function onDrag() {
+
+                    TweenMax.set(allGrouped, {
+                        rotation: circleDragger._gsTransform.rotation
+                    })
+
+                    timeLeft = tl.duration() - playhead;
+                    var percent = (circleDragger._gsTransform.rotation / 180) * timeLeft;
+
+                    tl.time(playhead + percent)
+                }
+
+                function setDragger() {
+
+                    myDraggable[0].enable();
+                    tl.pause();
+
+                    // pauseGrains();
+
+                    //if you want something to happen when the sand has finished do it here
+                    //doFinished();
+
+                }
+                #}
+                function reset() {
+
+                    TweenMax.set([circleDragger, allGrouped], {
+                        rotation: 0
+                    })
+                    {# myDraggable[0].disable(); #}
+                    tl.play(0);
+
+                    grainIsPaused = false;
+                    restartGrains();
+                }
+
+                function doFinished() {
+
+                    alert('all done!')
+                }
+
+                function createGrainAnim(el, id) {
+                    if (grainIsPaused) {
+                        return;
+                    }
+                    var angle = randomBetween(-180, 0);
+                    var vel = randomBetween(10, 50);
+
+                    TweenMax.set(el, {
+                        x: 0,
+                        y: 0,
+                        attr: {
+                            x: 0
+                        }
+
+                    })
+                    el.grainId = id;
+                    //
+                    var t = TweenMax.to(el, randomBetween(1, 3) / 10, {
+                        {##} 
+                        physics2D: {
+                            velocity: 180,
+                            angle: angle,
+                            //acceleration:1000, 
+                            gravity: 620,
+                            accelerationAngle: 0
+                        }, 
+                        //repeat:-1
+                        onComplete: createGrainAnim,
+                        onCompleteParams: [el, el.grainId]
+                    })
+
+                    //grainTl.add(t, (i+1)/100)
+
+
+                }
+
+                function createGrains() {
+                    for (var i = 0; i < allGrains.length; i++) {
+                        createGrainAnim(allGrains[i], i);
+                    }
+                }
+
+                function randomBetween(min, max) {
+                    return Math.floor(Math.random() * (max - min + 1) + min);
+                }
+
+                function pauseGrains() {
+
+                    grainIsPaused = true;
+                    for (var i = 0; i < allGrains.length; i++) {
+                        TweenMax.set(allGrains[i], {
+                            alpha: 0,
+                            attr: {
+                                x: 0,
+                                y: 0
+                            }
+                        })
+                    }
+                }
+
+                function restartGrains() {
+
+                    for (var i = 0; i < allGrains.length; i++) {
+                        TweenMax.set(allGrains[i], {
+                            alpha: 1,
+                            x: 307,
+                            y: 465
+                        })
+                    }
+                }
+                //.addCallback(createGrains)
+
+            }
+        </script>
+    </div>
+</div>
+
+{% endblock %}

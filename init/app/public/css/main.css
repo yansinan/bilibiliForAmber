@@ -37,6 +37,11 @@ body{
 .timer .progress.timerPlay{
     justify-content: flex-end;
 }
+/* resting沙漏 */
+.offcanvasSandglass{
+    height:40vh;
+    background-color: gainsboro;
+}
 /* 播放器 */
 .player .centeredVideo{
     width:100%;
