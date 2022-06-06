@@ -103,23 +103,27 @@ class Timer{
     }
     pause(){
         let that=this;
-        this.timer=false;
-        if(that.timeLeft<=0){
-            try{
-                that.cbStop && that.cbStop(that);
-            }catch(e){
-                debugger
-                throw e;
-            }
-        }else{
-            try{
-                that.cbPause && that.cbPause(that);
-            }catch(e){
-                debugger
-                throw e;
-            }
+        // 只在计时中有效：防止多次触发事件
+        if(this.isTiming){
+            this.timer=false;
+            if(that.timeLeft<=0){
+                try{
+                    that.cbStop && that.cbStop(that);
+                }catch(e){
+                    debugger
+                    throw e;
+                }
+            }else{
+                try{
+                    that.cbPause && that.cbPause(that);
+                }catch(e){
+                    debugger
+                    throw e;
+                }
+            }            
+            return that;
         }
-        return that;
+        return false;
     }
     stop(){ return this.pause(); }
     // 重置？
