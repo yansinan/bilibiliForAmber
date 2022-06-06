@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-05 10:10:42
+ * @Last Modified time: 2022-06-06 01:09:53
  */
 'use strict';
 const url = require("url");
@@ -161,21 +161,24 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
       throw new Error(err);
     }
   }
-  // 新的播放计时器
-  async resetTimerPlay(){
+  // 准备弃用：新的播放计时器:manager only
+  async resetTimerPlay(){ debugger; }
+  // 准备弃用：新的休息计时器
+  async resetTimerReststing(inTimeResting){debugger}
+  // 强制现在休息：新的休息计时器:manager only
+  async restNow(inTimeResting){
     const {wsWrapper,app,ws,manager}=this.helperConst(this);
-    const timer=manager.resetTimerPlay(1000*20,1000);
-
+    const dataReturn=manager.restNow(inTimeResting || manager.timeResting);
     // 需要返回数据
-    return this.helperReturnEvent({timer:timer.obj,event:TimerDispatcher.TIME_START},"SERVER_RETURN_TIMER_PLAY")
+    return this.helperReturnEvent(dataReturn);
   }
-  // 新的播放计时器
-  async resetTimerResting(inTimeResting){
+  // 可以准备播放了（需要输入播放时间）:manager only
+  async readyToPlay(inTimePlay){
     const {wsWrapper,app,ws,manager}=this.helperConst(this);
-    debugger;
-    const timer=manager.resetTimerResting(inTimeResting || manager.timeResting);
+    if(!inTimePlay)debugger;
+    const dataReturn=manager.readyToPlay(inTimePlay);
     // 需要返回数据
-    return this.helperReturnEvent({timer:timer.obj,event:TimerDispatcher.TIME_START},"SERVER_RETURN_TIMER_PLAY")
+    return this.helperReturnEvent(dataReturn);
   }
   // 请求继续播放 
   async requestPlayExtra(){

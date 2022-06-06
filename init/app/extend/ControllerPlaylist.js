@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:49:41 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-05 10:32:56
+ * @Last Modified time: 2022-06-06 01:04:45
  */
 // 用于播放列表;
 const {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection}  = require("./playlist");
@@ -141,10 +141,10 @@ class ControllerPlaylist extends ArrPlaylist{
         //     that.cbTimerPlay && that.cbTimerPlay("PLAY",e.event,timer);
         // })
         timer.addEventListener(TimerDispatcher.TIME_PROGRESS,eTimer)
-        if(that.isResting)timer.start();
+        // if(that.isResting)timer.start();
         return timer;
     }
-    // 添加一个新的休息时间控制器
+    // 重设一个新的休息时间控制器：更新总时间&重新计时
     resetTimerResting(strTimeTotal,timeInteralCycle=1000){
         const that=this;
         if(that.timerResting)that.timerResting.kill();
@@ -160,20 +160,46 @@ class ControllerPlaylist extends ArrPlaylist{
         timer.addEventListener(TimerDispatcher.TIME_START,eTimer)
         timer.addEventListener(TimerDispatcher.TIME_PROGRESS,eTimer)
         timer.addEventListener(TimerDispatcher.TIME_OUT,eTimer)
-        if(that.isExtraEnded)timer.start();
+        // if(that.isExtraEnded)timer.start();
         return timer;
+    }
+    // 开始休息:停止播放计时器（通知前端）
+    restNow(inStrTime){
+        // 通知停止播放:后面返回事件+objVideo
+        if(this.now)this.now.paused=true;
+        // 保存播放进度？
+        
+        // 停止播放计时器
+        this.timerPlay && this.timerPlay.stop();//stop并没有结束计时器;
+        
+        const timerResting=this.resetTimerResting(inStrTime || this.timeResting);
+        // 记录最后的休息时长
+        this.timeResting=timerResting.timeTotalMillsec;
+        // 强制开始:控制着timerPlay停止
+        this.isResting=true;
+        return {
+            objVideo:this.now,
+            objTimerResting:this.timerResting.obj,
+            objTimerPlay:this.timerPlay.obj,
+        }
+    }
+    // 开始可以播放:停止休息计时器（通知前端）新建或
+    readyToPlay(inStrTime){
+        if(!inStrTime)debugger;
+        const timerPlay=this.resetTimerPlay(inStrTime);
+        // 暂停休息计时
+        this.isResting=false;
+
+        return {
+            objTimerResting:this.timerResting.obj,
+            objTimerPlay:this.timerPlay.obj,
+        }
     }
     get isResting(){
         return this.timerResting ? this.timerResting.isTiming : false;
     }
     set isResting(v){
         if(v){
-            // 通知停止播放
-            // this.stop();
-            // 保存播放进度？
-            
-            // 停止播放计时器
-            this.timerPlay && this.timerPlay.stop();//stop并没有结束计时器;
             // 开始休息时间
             this.timerResting = this.timerResting || this.resetTimerResting(this.timeResting);
             this.timerResting.start();
@@ -234,7 +260,8 @@ class ControllerPlaylist extends ArrPlaylist{
             // 这里开启休息?
             //   if(!res.data.objVideo || manager.isTimeUp)debugger;
             if(manager.isExtraEnded){
-                manager.isResting=true;
+                // manager.isResting=true;
+                manager.restNow();
             }else if(!res.data.objVideo)debugger;
         }
         
