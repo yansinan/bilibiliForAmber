@@ -1,6 +1,4 @@
 import {WSKeepAliveClient,WSMsg,WSDuplexAliveClient} from './WSKeepAliveClient.js';
-import {ControllerPlayer} from './ControllerPlayer.js';
-import { getDuration } from './Timer.js';
 export class WSPlayerClient extends WSDuplexAliveClient{
     
     static initWebsocket(MY_ROLE,MY_ID){
@@ -53,9 +51,9 @@ export class WSPlayerClient extends WSDuplexAliveClient{
         this.dispatchEvent(new CustomEvent("UPDATE_VIDEO",{detail:this.__objVideo}))
     }
     static get timerPlay(){ return this.__timerPlay; }
-    static set timerPlay(v){ this.__timerPlay=v || this.__timerPlay; }
+    static set timerPlay(v){ this.__timerPlay=v; }
     static get timerResting(){ return this.__timerResting; }
-    static set timerResting(v){ this.__timerResting=v || this.__timerResting; }
+    static set timerResting(v){ this.__timerResting=v; }
     // 状态更新：检查dictClients
     static updateStatus(idClient,objStatus){
         super.updateStatus(idClient,objStatus);
@@ -72,8 +70,8 @@ export class WSPlayerClient extends WSDuplexAliveClient{
         if(listFavorites)this.listFavorites=listFavorites;
         if(objPlaylist)this.playlist=objPlaylist;
         if(objVideo)this.objVideo=objVideo;
-        if(objTimerPlay)this.timerPlay=objTimerPlay;
         if(objTimerResting)this.timerResting=objTimerResting;
+        if(objTimerPlay)this.timerPlay=objTimerPlay;
         
         return {idClient,objStatus};
     }
@@ -147,6 +145,9 @@ export class WSPlayerClient extends WSDuplexAliveClient{
 // require window,nunjucks,bootstrap
 // window.$playlist
 // 主要功能：playlist 收藏夹 当前播放视频
+import {ControllerPlayer,ControllerPlayerUI} from './ControllerPlayer.js';
+import { getDuration } from './Timer.js';
+
 export class WSMediaCenter extends WSPlayerClient{
     static initWebsocket(MY_ROLE,MY_ID){
         super.initWebsocket(MY_ROLE,MY_ID)        
@@ -157,8 +158,9 @@ export class WSMediaCenter extends WSPlayerClient{
         // this.addEventListener("TIMER_PLAY_TIME_PROGRESS",this.eTimerPlayProgress);
         this.addEventListener("TIMER_PLAY_TIME_START",this.eTimerPlayStart);
         this.addEventListener("TIMER_RESTING_TIME_START",this.eTimerRestingStart);
-        // this.addEventListener("TIMER_PLAY_TIME_OUT",this.eTimerPlayEnded);
+        this.addEventListener("TIMER_PLAY_TIME_OUT",this.eTimerPlayEnded);
         this.addEventListener("TIMER_RESTING_TIME_OUT",this.eTimerRestingEnded);
+        this.addEventListener("TIMER_RESTING_TIME_PAUSE",this.eTimerRestingEnded);
     }
 
     // // // 播放列表更新
@@ -183,18 +185,19 @@ export class WSMediaCenter extends WSPlayerClient{
 
 
     // 主要功能：播放器播放控制和反馈
-    static get $player(){return document};
+    static get $playerController(){return window.$controllerPlayer || window.videoElement.parentElement};
+
     static get $timerContainer(){return window.$timerContainer}
     static get $timerPlay(){return window.$timerPlay;};
     static get $timerResting(){return window.$timerResting;};
 
     // 用于命令同步的控制器
-    static __controller=false;//ControllerPlayer()
+    static __controller=false;//ControllerPlayerUI()
     static get controller(){
         const that=this;
         // 初始化一个播放列表
         if(!that.__controller){
-            that.__controller=new ControllerPlayer(that.$player);
+            that.__controller=new ControllerPlayer(that.$playerController);
             // 给controller添加监听
             // that.__controller.addEventListener("STATUS_LIST",that.eStatusPlaylistChanged)
             // that.__controller.addEventListener("STATUS_VIDEO",that.eStatusVideoChanged)
@@ -252,47 +255,58 @@ export class WSMediaCenter extends WSPlayerClient{
     static set timerPlay(v){
         super.timerPlay=v;
         console.log(`[WSMediaCenter]<timerPlay> from server (timeLeft)`,getDuration(v.timeLeft));
-        if(this.$timerPlay){
-            let percent=(100-super.timerPlay.percent);
-            this.$timerPlay.innerText= percent +"%";
-            this.$timerPlay.setAttribute("aria-valuenow",percent);
-            this.$timerPlay.style.setProperty("width",percent + "%");
+        if(super.timerPlay){
+            if(this.$timerPlay){
+                // UI显示
+                let percent=(100-super.timerPlay.percent);
+                this.$timerPlay.innerText= percent +"%";
+                this.$timerPlay.setAttribute("aria-valuenow",percent);
+                this.$timerPlay.style.setProperty("width",percent + "%");
+            }
+            // 任意时刻获取信息，发现正在计时，显示计时器
+            if(super.timerPlay.isTiming){
+                // 隐藏休息计时器;
+                this.$timerContainer && this.$timerContainer.classList.remove("resting");
+                this.$timerContainer && this.$timerContainer.classList.add("playing");
+            }
+            // 任意时刻获取信息，发现计时结束，都要同步播放器关闭
+            if(super.timerPlay.isEnded){
+                // 隐藏播放计时器;
+                this.$timerContainer && this.$timerContainer.classList.remove("playing");
+                console.warn("[播放时间结束！！]")
+                this.controller.shutdown();
+            }
+        }else{ //不应该;
+            debugger;
         }
-        // 任意时刻获取信息，发现正在计时，显示计时器
-        if(super.timerPlay.isTiming){
-            // 隐藏休息计时器;
-            this.$timerContainer && this.$timerContainer.classList.remove("resting");
-            this.$timerContainer && this.$timerContainer.classList.add("playing");
-        }
-        // 任意时刻获取信息，发现计时结束，都要同步播放器关闭
-        if(super.timerPlay.isEnded){
-            // 隐藏播放计时器;
-            this.$timerContainer && this.$timerContainer.classList.remove("playing");
-            console.warn("[播放时间结束！！]")
-            this.controller.shutdown();
-        }
+
     }
     // 休息计时器
     static set timerResting(v){
         super.timerResting=v;
         console.log(`[WSMediaCenter]<timerResting> from server (timePassed)`,getDuration(v.timePassed));
-        if(this.$timerResting){
-            let percent=(super.timerResting.percent);
-            this.$timerResting.innerText= percent +"%";
-            this.$timerResting.setAttribute("aria-valuenow",percent);
-            this.$timerResting.style.setProperty("width",percent + "%");
-        }
-        // 任意时刻获取信息，发现正在计时，显示计时器;关闭播放器
-        if(super.timerResting.isTiming){
-            // 隐藏播放计时器;
-            this.$timerContainer && this.$timerContainer.classList.remove("playing");
-            // 显示休息计时器;
-            this.$timerContainer && this.$timerContainer.classList.add("resting");
-            this.controller.shutdown();
-        }
-        if(super.timerResting.isEnded || super.timerResting.isPaused){
-            // 隐藏休息计时器;
-            this.$timerContainer && this.$timerContainer.classList.remove("resting");
+        if(super.timerResting){
+            if(this.$timerResting){
+                // UI显示
+                let percent=(super.timerResting.percent);
+                this.$timerResting.innerText= percent +"%";
+                this.$timerResting.setAttribute("aria-valuenow",percent);
+                this.$timerResting.style.setProperty("width",percent + "%");
+            }
+            // 任意时刻获取信息，发现正在休息计时，显示休息计时器;关闭播放器计时器
+            if(super.timerResting.isTiming){
+                // 隐藏播放计时器;
+                this.$timerContainer && this.$timerContainer.classList.remove("playing");
+                // 显示休息计时器;
+                this.$timerContainer && this.$timerContainer.classList.add("resting");
+                this.controller.shutdown();
+            }
+            if(super.timerResting.isEnded || super.timerResting.isPaused){
+                // 隐藏休息计时器;
+                this.$timerContainer && this.$timerContainer.classList.remove("resting");
+            }
+        }else { //不应该;
+            debugger
         }
 
     }
@@ -305,12 +319,14 @@ export class WSMediaCenter extends WSPlayerClient{
         // 隐藏休息计时器;
         selfStatic.$timerContainer && selfStatic.$timerContainer.classList.add("playing");
         // selfStatic.$timerContainer && selfStatic.$timerContainer.classList.remove("resting");
+        return {selfStatic,timer};
     }
-    // // 播放到时间
-    // static eTimerPlayEnded(e){
-    //     const selfStatic=e.dispatcher;//e.dispatcher类静态传输过来
-    //     const timer=e.detail;
-    // }
+    //子类继承要用 // 播放到时间
+    static eTimerPlayEnded(e){
+        const selfStatic=e.dispatcher;//e.dispatcher类静态传输过来
+        const timer=e.detail;
+        return {selfStatic,timer};
+    }
     // 开始休息
     static eTimerRestingStart(e){
         const selfStatic=e.dispatcher;//e.dispatcher类静态传输过来
@@ -320,6 +336,7 @@ export class WSMediaCenter extends WSPlayerClient{
         // 隐藏休息计时器;
         // selfStatic.$timerContainer && selfStatic.$timerContainer.classList.remove("playing");
         selfStatic.$timerContainer && selfStatic.$timerContainer.classList.add("resting");
+        return {selfStatic,timer};
     }
     // 休息到时间
     static eTimerRestingEnded(e){
@@ -328,7 +345,7 @@ export class WSMediaCenter extends WSPlayerClient{
         console.warn("[休息时间结束，可以继续播放了]")
         selfStatic.controller.openup();
         // 同步服务器信息,更新播放列表？;
-        
+        return {selfStatic,timer};        
     }
     // // 收藏夹更新
     // // 注意：此函数中的this=WebSocketKeepAlive，不能用

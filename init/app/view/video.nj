@@ -12,7 +12,7 @@
 
 
 {% block overlays %}
-<div class="offcanvasSandglass offcanvas offcanvas-bottom show" tabindex="-1" id="offcanvasSandglass" aria-labelledby="offcanvasBottomLabel">
+<div class="offcanvasSandglass offcanvas offcanvas-bottom" tabindex="-1" id="$offcanvasSandglass" aria-labelledby="offcanvasBottomLabel">
   <div class="offcanvas-header">
     {# <h5 class="offcanvas-title" id="offcanvasBottomLabel">Offcanvas bottom</h5> #}
     {# <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button> #}

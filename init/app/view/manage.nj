@@ -10,7 +10,7 @@
 
 {% block playController %}
     {# 播放器 #}
-    <div class="row player">
+    <div id="$controllerPlayer" class="row player ">
         {# {% include "./player.nj" %} #}
         <button class="btn btn-outline-info" type="button" data-bs-toggle="offcanvas" data-bs-target=".playlist.offcanvas" aria-controls="offcanvasExample">
             播放列表

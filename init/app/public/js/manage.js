@@ -12,12 +12,22 @@ class WSVideoPlayTimeManager extends WSMediaCenter{
         this.initUI();
         return this;
     }
-
+    // 覆盖
     static get controller(){
-        const controller=super.controller
         const that=this;
-        return controller;
+        // 初始化一个播放列表
+        if(!that.__controller){
+            that.__controller=new ControllerPlayer(that.$playerController);
+            // 给controller添加监听
+            // that.__controller.addEventListener("STATUS_LIST",that.eStatusPlaylistChanged)
+            // that.__controller.addEventListener("STATUS_VIDEO",that.eStatusVideoChanged)
+            // that.__controller.addEventListener("STATUS_TIMER",that.e)
+            // that.__controller.addEventListener("STATUS_RESTING",that.e)
+            // that.__controller.addEventListener("REQUEST_COMMAND",that.eRequestServerPlayer)
+        }
+        return that.__controller
     };
+
     // 按钮功能
     static initUI(){
         const selfStatic=this;

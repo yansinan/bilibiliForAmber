@@ -95,10 +95,10 @@
  --#}
 
     <video id="videoElement" class="centeredVideo" controls autobuffer playsinline="true" preload="auto" width="1024" height="576">
-        <source src="" type='video/mp4'>
+        {# <source src="" type='video/mp4'> #}
         Your browser is too old which doesn't support HTML5 video.
     </video>
-    <div class="playerOverlay d-gird-2">        
-        <button id="$bnPlayerPlay" onclick="document.ws && document.ws.command('requestPlayExtra',[])" type="button" class="btn btn-outline-primary"><i class="bi-play-circle-fill"></i></button>
-        <button id="$bnPlayerPlay" onclick="document.ws && document.ws.command('requestPlayExtra',[])" type="button" class="btn btn-outline-primary"><i class="bi-x-circle-fill"></i></button>
+    <div id="$playerOverlay" class="playerOverlay d-gird-2">        
+        <button type="button" class="playExtra btn btn-outline-primary"><i class="bi-play-circle-fill"></i></button>
+        <button type="button" class="restNow btn btn-outline-primary"><i class="bi-x-circle-fill"></i></button>
     </div>
