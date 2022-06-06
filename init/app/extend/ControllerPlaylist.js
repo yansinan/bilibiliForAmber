@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:49:41 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-06 01:04:45
+ * @Last Modified time: 2022-06-06 10:50:05
  */
 // 用于播放列表;
 const {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection}  = require("./playlist");
@@ -18,6 +18,8 @@ const MY_GROUP="amber"
 class ControllerPlaylist extends ArrPlaylist{
     static init(id){
         const arr=super.init(id);
+        // 这里不能执行，服务器未准备就绪
+        arr.readyToPlay(1000*10);
         return arr;
     }
     get playlist(){return this};//ArrPlaylist
@@ -25,6 +27,7 @@ class ControllerPlaylist extends ArrPlaylist{
     // maxCntPlay=0;//最大播放次数
     dateLastPlayed=false;//Date
     // 播放计时器
+    timePlay=1000*60*15;//默认15分钟
     timerPlay=false;
     cbTimerPlay=false;
     // 休息计时器
@@ -100,7 +103,7 @@ class ControllerPlaylist extends ArrPlaylist{
         //     // debugger;
         // })
         // 播放即计时；计时器会自动通知前端
-        this.timerPlay = this.timerPlay || this.resetTimerPlay(1000*10);
+        this.timerPlay = this.timerPlay || this.resetTimerPlay(this.timePlay);
         // 前端resume;前端loaddata后play；前端playExtra
         if(!this.timerPlay.isEnded)this.timerPlay.start();
     }
@@ -116,14 +119,18 @@ class ControllerPlaylist extends ArrPlaylist{
     pause(){}
     pauseNow(){
         // 暂停则暂停计时；计时器会自动通知前端
-        this.timerPlay = this.timerPlay || this.resetTimerPlay(1000*10);
+        this.timerPlay = this.timerPlay || this.resetTimerPlay(this.timePlay);
         this.timerPlay.pause();
     }
     
     // 添加一个新的时间控制器
     resetTimerPlay(strTimeTotal,timeInteralCycle=1000){
         const that=this;
-        if(that.timerPlay)that.timerPlay.kill();
+        if(that.timerPlay){
+            // 记录最后一次的休息时长
+            that.timePlay=that.timerPlay.timeTotalMillsec;
+            that.timerPlay.kill();
+        }
         that.timerPlay=new TimerDispatcher(strTimeTotal,timeInteralCycle);
         const timer=that.timerPlay;
         function eTimer(e){
@@ -147,7 +154,11 @@ class ControllerPlaylist extends ArrPlaylist{
     // 重设一个新的休息时间控制器：更新总时间&重新计时
     resetTimerResting(strTimeTotal,timeInteralCycle=1000){
         const that=this;
-        if(that.timerResting)that.timerResting.kill();
+        if(that.timerResting){
+            // 记录最后的休息时长
+            that.timeResting=that.timerResting.timeTotalMillsec;
+            that.timerResting.kill();
+        }
         that.timerResting=new TimerDispatcher(strTimeTotal,timeInteralCycle);
         const timer=that.timerResting;
         function eTimer(e){
@@ -159,7 +170,12 @@ class ControllerPlaylist extends ArrPlaylist{
         }
         timer.addEventListener(TimerDispatcher.TIME_START,eTimer)
         timer.addEventListener(TimerDispatcher.TIME_PROGRESS,eTimer)
+        timer.addEventListener(TimerDispatcher.TIME_PAUSE,eTimer)
         timer.addEventListener(TimerDispatcher.TIME_OUT,eTimer)
+        timer.addEventListener(TimerDispatcher.TIME_OUT,(e)=>{
+            // 时间结束就可以恢复播放了;
+            that.readyToPlay(that.timePlay);
+        })
         // if(that.isExtraEnded)timer.start();
         return timer;
     }
@@ -173,14 +189,12 @@ class ControllerPlaylist extends ArrPlaylist{
         this.timerPlay && this.timerPlay.stop();//stop并没有结束计时器;
         
         const timerResting=this.resetTimerResting(inStrTime || this.timeResting);
-        // 记录最后的休息时长
-        this.timeResting=timerResting.timeTotalMillsec;
-        // 强制开始:控制着timerPlay停止
+        // 强制开始
         this.isResting=true;
         return {
             objVideo:this.now,
-            objTimerResting:this.timerResting.obj,
-            objTimerPlay:this.timerPlay.obj,
+            objTimerResting:this.timerResting && this.timerResting.obj,
+            objTimerPlay:this.timerPlay && this.timerPlay.obj,
         }
     }
     // 开始可以播放:停止休息计时器（通知前端）新建或
@@ -191,8 +205,8 @@ class ControllerPlaylist extends ArrPlaylist{
         this.isResting=false;
 
         return {
-            objTimerResting:this.timerResting.obj,
-            objTimerPlay:this.timerPlay.obj,
+            objTimerResting:this.timerResting && this.timerResting.obj,
+            objTimerPlay:this.timerPlay && this.timerPlay.obj,
         }
     }
     get isResting(){
@@ -205,7 +219,7 @@ class ControllerPlaylist extends ArrPlaylist{
             this.timerResting.start();
         }else{
             this.timerResting = this.timerResting || this.resetTimerResting(this.timeResting);
-            this.timerResting.pause();
+            this.timerResting.stop();
         }
     }
     get isTimeUp(){
