@@ -34,12 +34,12 @@ class WSVideoPlayTimeManager extends WSMediaCenter{
         this.$bnRestNow=window.$bnRestNow;
         this.$bnReadyToPlay=window.$bnReadyToPlay;
         this.$bnRestNow.addEventListener("click",(e)=>{
-            let timer=e.target.parentElement.querySelector("input").value;
-            selfStatic.command("restNow",[1000*30]);
+            let time=e.target.parentElement.querySelector("input").value;
+            selfStatic.command("restNow",[1000*time]);
         })
         this.$bnReadyToPlay.addEventListener("click",(e)=>{
-            let timer=e.target.parentElement.querySelector("input").value;
-            selfStatic.command("readyToPlay",[1000*10]);
+            let time=e.target.parentElement.querySelector("input").value;
+            selfStatic.command("readyToPlay",[1000*time]);
         })
 
     }

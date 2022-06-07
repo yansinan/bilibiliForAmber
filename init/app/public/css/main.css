@@ -73,6 +73,14 @@ body{
     position: absolute;
     top: 1rem;
     left: 1rem;
+    left: 0px;
+    top: 0px;
+    padding-top: 1rem;
+    padding-left: 1rem;
+    background-color: #00000055;
+    /* opacity: .5; */
+    color: white;
+    height: 3rem;
 }
 
 /* 控制按钮容器 */

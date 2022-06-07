@@ -103,8 +103,8 @@
     </video>
     {# 视频信息 #}
     <div class="videoInfo">
-        <img class="poster" src="{{objVideo.poster}}">
-        <h5 class="title">{{objVideo.title}}</h5>
+        <img class="poster" src="{{objVideo.poster if objVideo.poster else '...'}}">
+        <h5 class="title">{{objVideo.title if objVideo.title else "标题未未知"}}</h5>
     </div>
 </div>
 {# 控制按钮 #}
