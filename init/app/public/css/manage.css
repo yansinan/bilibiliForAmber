@@ -1,0 +1,25 @@
+
+/* .player .timerControl .accordion-collapse::after{
+    content:"";
+    min-height:10rem;
+} */
+.player .timerControl .accordion-collapse .accordion-body{
+    margin:2rem 0rem;
+}
+.player .timerControl .extraPlay .accordion-body{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 1.25rem;
+}
+
+.player .timerControl .playMode .accordion-body{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 2rem;
+}
+.player .timerControl .playMode .accordion-body .item{
+    flex: 1 1 30%;
+    justify-content: center;
+}

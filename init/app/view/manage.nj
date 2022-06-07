@@ -15,70 +15,103 @@
 
 
 {% block playController %}
-    {# 播放器 #}
-    <div id="$controllerPlayer" class="row player ">
+{# 播放器 #}
+<div id="$controllerPlayer" class="row player ">
+    {{ Player(false) }}
+    <div class="timerControl accordion" id="accordionController">
 
-        {{ Player(false) }}
+        <div class="timerSetting accordion-item">
+            <h2 class="accordion-header" id="timerSettingHeader">
+            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#timerSettingContainer" aria-expanded="true" aria-controls="timerSettingContainer">
+                计时
+            </button>
+            </h2>
+            <div id="timerSettingContainer" class="accordion-collapse collapse show" aria-labelledby="timerSettingHeader" data-bs-parent="#accordionController">
+                <div class="accordion-body">
+                    {# 播放时长设定 #}
+                    <div class="readyToPlay input-group input-group-lg mb-3">
+                        <span class="input-group-text">允许播放</span>
+                        <input type="text" class="form-control" value="{{10}}" placeholder="输入计时器时间" aria-label="Recipient's username" aria-describedby="basic-addon2">
+                        <span class="input-group-text">秒</span>
+                        <button id="$bnReadyToPlay" class="btn btn-outline-primary btn-lg" type="button" aria-controls="offcanvasExample">
+                            开始
+                        </button>
+                    </div>
+                    {# 休息时长设定 #}
+                    <div class="restNow input-group input-group-lg mb-3">
+                        <span class="input-group-text">设置休息</span>
+                        <input type="text" class="form-control" value="{{30}}" placeholder="输入计时器时间" aria-label="Recipient's username" aria-describedby="basic-addon2">
+                        <span class="input-group-text">秒</span>
+                        <button id="$bnRestNow" class="btn btn-outline-danger btn-lg" type="button" aria-controls="offcanvasExample">
+                            重置
+                        </button>
+                    </div>
+                    {# 同步周期设定 #}
+                    <div class="restNow input-group input-group-lg mb-3" disabled>
+                        <input type="text" class="form-control" value="{{1000}}" placeholder="输入计时器时间" aria-label="Recipient's username" aria-describedby="basic-addon2">
+                        <span class="input-group-text">秒</span>
+                        <span class="input-group-text">同步周期</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="extraPlay accordion-item">
+            <h2 class="accordion-header" id="extraPlayHeader">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#extraPlayContainer" aria-expanded="false" aria-controls="extraPlayContainer">
+                    超时播放
+                </button>
+            </h2>
+            <div id="extraPlayContainer" class="accordion-collapse collapse" aria-labelledby="extraPlayHeader" data-bs-parent="#accordionController">
+                <div class="accordion-body">
+                    {# 是否允许额外播放 #}
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="$switchIsExtraPlayEnable" checked>
+                        <label class="form-check-label" for="$switchIsExtraPlayEnable">超时后允许播完视频</label>
+                    </div>
+                    {# 额外播放状态 #}
+                    <input type="checkbox" class="btn-check" id="$statusExtraPlayStatus" checked autocomplete="off">
+                    <label class="btn btn-outline-secondary btn-sm" for="$statusExtraPlayStatus">超时播放</label>
+                </div>
+            </div>
+        </div>
+        <div class="playMode accordion-item">
+            <h2 class="accordion-header" id="playModeHeader">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#playModeContainer" aria-expanded="false" aria-controls="playModeContainer">
+                    播放模式
+                </button>
+            </h2>
+            <div id="playModeContainer" class="accordion-collapse collapse" aria-labelledby="playModeHeader" data-bs-parent="#accordionController">
+                <div class="accordion-body">
+                    {# 是否循环 #}
+                    <div class="item input-group">
+                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsLoop"><i class="bi-list-ol"></i></label>
+                        <input type="checkbox" class="btn-check" id="$radioIsLoop" checked autocomplete="off">
+                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsLoop"><i class="bi-arrow-clockwise"></i></label>
+                    </div>
+                    {# 单个 #}
+                    <div class="item input-group">
+                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsSingle">多</label>
+                        <input type="checkbox" class="btn-check" id="$radioIsSingle" checked autocomplete="off">
+                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsSingle">单</label>
+                    </div>
+                    {# 随机 #}
+                    <div class="item input-group">
+                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsRandom"><i class="bi-arrow-right"></i></label>
+                        <input type="checkbox" class="btn-check" id="$radioIsRandom" checked autocomplete="off">
+                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsRandom"><i class="bi-shuffle"></i></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
         <div class="timerControl">
             <div class="timerSetting">
-                {# 播放时长设定 #}
-                <div class="readyToPlay input-group input-group-lg mb-3">
-                    <span class="input-group-text">允许播放</span>
-                    <input type="text" class="form-control" value="{{10}}" placeholder="输入计时器时间" aria-label="Recipient's username" aria-describedby="basic-addon2">
-                    <span class="input-group-text">秒</span>
-                    <button id="$bnReadyToPlay" class="btn btn-outline-primary btn-lg" type="button" aria-controls="offcanvasExample">
-                        开始
-                    </button>
-                </div>
-                {# 休息时长设定 #}
-                <div class="restNow input-group input-group-lg mb-3">
-                    <span class="input-group-text">设置休息</span>
-                    <input type="text" class="form-control" value="{{30}}" placeholder="输入计时器时间" aria-label="Recipient's username" aria-describedby="basic-addon2">
-                    <span class="input-group-text">秒</span>
-                    <button id="$bnRestNow" class="btn btn-outline-danger btn-lg" type="button" aria-controls="offcanvasExample">
-                        重置
-                    </button>
-                </div>
-                {# 同步周期设定 #}
-                <div class="restNow input-group input-group-lg mb-3" disabled>
-                    <input type="text" class="form-control" value="{{1000}}" placeholder="输入计时器时间" aria-label="Recipient's username" aria-describedby="basic-addon2">
-                    <span class="input-group-text">秒</span>
-                    <span class="input-group-text">同步周期</span>
-                </div>
+
             </div>
             <div class="extraPlay">
-                {# 是否允许额外播放 #}
-                <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" id="$switchIsExtraPlayEnable" checked>
-                    <label class="form-check-label" for="$switchIsExtraPlayEnable">超时后允许播完视频</label>
-                </div>
-                {# 额外播放状态 #}
-                <input type="checkbox" class="btn-check" id="$statusExtraPlayStatus" checked autocomplete="off">
-                <label class="btn btn-outline-secondary btn-sm" for="$statusExtraPlayStatus">超时播放</label>
             </div>
             <div class="playMode">
-                {# 是否循环 #}
-                {# <div class="item form-check form-switch">
-                    <input class="form-check-input" type="checkbox" id="$switchIsLoop" checked>
-                    <label class="form-check-label" for="$switchIsLoop"><i class="bi-arrow-clockwise"></i></label>
-                </div> #}
-                <div class="item input-group">
-                    <label class="btn btn-outline-secondary btn-lg" for="$radioIsLoop"><i class="bi-list-ol"></i></label>
-                    <input type="checkbox" class="btn-check" id="$radioIsLoop" checked autocomplete="off">
-                    <label class="btn btn-outline-secondary btn-lg" for="$radioIsLoop"><i class="bi-arrow-clockwise"></i></label>
-                </div>
-                {# 单个 #}
-                <div class="item input-group">
-                    <label class="btn btn-outline-secondary btn-lg" for="$radioIsSingle">多</label>
-                    <input type="checkbox" class="btn-check" id="$radioIsSingle" checked autocomplete="off">
-                    <label class="btn btn-outline-secondary btn-lg" for="$radioIsSingle">单</label>
-                </div>
-                {# 随机 #}
-                <div class="item input-group">
-                    <label class="btn btn-outline-secondary btn-lg" for="$radioIsRandom"><i class="bi-arrow-right"></i></label>
-                    <input type="checkbox" class="btn-check" id="$radioIsRandom" checked autocomplete="off">
-                    <label class="btn btn-outline-secondary btn-lg" for="$radioIsRandom"><i class="bi-shuffle"></i></label>
-                </div>
+
 
             </div>
         </div>
