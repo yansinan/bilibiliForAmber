@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:49:41 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-06 10:50:05
+ * @Last Modified time: 2022-06-07 06:13:55
  */
 // 用于播放列表;
 const {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection}  = require("./playlist");
@@ -35,7 +35,9 @@ class ControllerPlaylist extends ArrPlaylist{
     timerResting=false;
     cbTimerResting=false;
     //与服务器同步频率
-    timerInternalSync=false;
+    timerInternalSync=1000;
+    // 允许额外播放
+    __isExtraPlayEnabled=true;
 
     nowVideo=false;
     // 有set没get，不会自动继承get
@@ -109,6 +111,8 @@ class ControllerPlaylist extends ArrPlaylist{
     }
     // 判断是否播放结尾;
     playExtra(){
+        // 允许额外播放
+        this.isExtraPlayEnabled=true;
         if(this.now && !this.isExtraEnded){
             this.now.paused=false;
             return this.now;
@@ -225,12 +229,46 @@ class ControllerPlaylist extends ArrPlaylist{
     get isTimeUp(){
         return this.timerPlay?this.timerPlay.isEnded:false;
     }
+    // 是否允许额外播放完成
+    get isExtraPlayEnabled(){ return this.__isExtraPlayEnabled; }
+    set isExtraPlayEnabled(v){
+        if(!v){
+            // 如果正在播放，停止
+            if(this.now && this.isTimeUp)this.now.paused=true;
+        }
+        
+        this.__isExtraPlayEnabled=v;
+    }
+    // 是否正在额外播放
+    get isExtraPlaying(){
+        return this.isExtraPlayEnabled && this.isTimeUp && this.now && !this.now.played;
+    }
     get isExtraEnded(){
-        return this.isTimeUp && this.now && this.now.played;
+        return this.isExtraPlayEnabled && this.isTimeUp && this.now && this.now.played;
     }
 
     get isExtraLoop(){}
-    
+    transDataToObj(src,tar){
+        tar.timePlay=src.timePlay;
+        tar.timeResting=src.timeResting;
+        tar.timeInteralCycle=src.timerInternalSync;
+        tar.isExtraPlayEnabled=src.isExtraPlayEnabled;
+        return tar;
+    }
+    get obj(){
+        let tar=super.obj;
+        const src=this;
+        tar=this.transDataToObj(src,tar);
+        // 播放状态:计算值不保存
+        tar.isResting=src.isResting;
+        tar.isTimeUp=src.isTimeUp;
+        tar.isExtraPlaying=src.isExtraPlaying;
+        tar.isExtraEnded=src.isExtraEnded;
+        return tar;      
+    }
+    set obj(src){
+        super.obj=src;
+    }
     // // 播放器事件
     // eVideo(e){        
     //     const event=super.eVideo(e);
