@@ -1,3 +1,7 @@
+{% from "components/ControllerPlayer.nj" import ControllerPlayer%}
+{# 播放器及控件 #}
+{% from "components/Player.nj" import Player%}
+
 {% extends "default.nj" %}
 
 
@@ -11,10 +15,8 @@
 {% block playController %}
     {# 播放器 #}
     <div id="$controllerPlayer" class="row player ">
-        {# {% include "./player.nj" %} #}
-        <button class="btn btn-outline-info" type="button" data-bs-toggle="offcanvas" data-bs-target=".playlist.offcanvas" aria-controls="offcanvasExample">
-            播放列表
-        </button>
+
+        {{ Player(false) }}
         <div class="timerControl">
             {# 播放时长设定 #}
             <div class="readyToPlay input-group input-group-lg mb-3">

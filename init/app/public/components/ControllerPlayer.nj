@@ -1,0 +1,19 @@
+
+
+{% macro ControllerPlayer(isOverLay=false) %}
+    <div class="manager">
+        <div class="placyback progress">
+            <div class="progress-bar progress-bar bg-secondary" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width:100%;">100%</div>
+        </div>
+        {# 开始暂停 #}
+        <div class="controls btn-group" role="group">
+            <button type="button" class="prev btn btn-outline-secondary btn-lg"><i class="bi-skip-backward-fill"></i></button>
+            <button type="button" class="play btn btn-outline-primary btn-lg bi-play-fill"><i class=""></i></button>
+            <button type="button" class="next btn btn-outline-secondary btn-lg"><i class="bi-skip-forward-fill"></i></button>
+        </div>
+        {# 休息 #}
+        <button type="button" class="restNow btn btn-outline-success btn-lg"><i class="bi-stop-fill"></i></button>
+        {# 播放列表 #}
+        <button class="playlist btn btn-outline-info btn-lg" type="button" data-bs-toggle="offcanvas" data-bs-target=".playlist.offcanvas" aria-controls="offcanvasExample"><i class="bi-list-check"></i></button>
+    </div>
+{% endmacro %}

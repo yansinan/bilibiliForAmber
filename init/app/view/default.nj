@@ -23,7 +23,10 @@
         <script src="/public/assets/nunjucks.js"></script>
         {# nunjuck组件 #}
         {% from "../public/components/Collection.nj" import Collection %}
-
+        {% from "components/ControllerPlayer.nj" import ControllerPlayer%}
+        {# 播放器及控件 #}
+        {% from "components/Player.nj" import Player%}
+        
         {% block filesPrivate %}
         {# js主程序 #}
 
@@ -53,7 +56,7 @@
             {% block playController %}
                 {# 播放器 #}
                 <div id="$controllerPlayer" class="row player">
-                    {% include "./player.nj" %}
+                    {{Player()}}
                 </div>
             {% endblock %}
             

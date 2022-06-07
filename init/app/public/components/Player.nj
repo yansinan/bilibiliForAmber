@@ -93,17 +93,24 @@
     }
 </script>
  --#}
+{% from "components/ControllerPlayer.nj" import ControllerPlayer%}
 
-    <video id="videoElement" class="centeredVideo" controls autobuffer playsinline="true" preload="auto" width="1024" height="576">
+{% macro Player(isOverLay=false) %}
+<div class="video">
+    <video id="videoElement" class="centeredVideo" controls autobuffer playsinline="true" preload="auto">
         {# <source src="" type='video/mp4'> #}
         Your browser is too old which doesn't support HTML5 video.
     </video>
-    <div class="playControl d-grid-2">        
-        <button type="button" class="prev btn btn-outline-secondary btn-lg"><i class="bi-skip-backward-fill"></i></button>
-        <button class="playlist btn btn-outline-primary btn-lg" type="button" data-bs-toggle="offcanvas" data-bs-target=".playlist.offcanvas" aria-controls="offcanvasExample"><i class="bi-list-check"></i></button>
-        <button type="button" class="next btn btn-outline-secondary btn-lg"><i class="bi-skip-forward-fill"></i></button>
+    {# 视频信息 #}
+    <div class="videoInfo">
+        <img class="poster" src="{{objVideo.poster}}">
+        <h5 class="title">{{objVideo.title}}</h5>
     </div>
-    <div id="$playerOverlay" class="playerOverlay d-grid-2">        
-        <button type="button" class="playExtra btn btn-outline-primary"><i class="bi-play-circle-fill"></i></button>
-        <button type="button" class="restNow btn btn-outline-primary"><i class="bi-x-circle-fill"></i></button>
-    </div>
+</div>
+{# 控制按钮 #}
+{{ ControllerPlayer() }}
+<div id="$playerOverlay" class="playerOverlay d-grid-2">        
+    <button type="button" class="playExtra btn btn-outline-primary"><i class="bi-play-circle-fill"></i></button>
+    <button type="button" class="restNow btn btn-outline-primary"><i class="bi-x-circle-fill"></i></button>
+</div>
+{% endmacro %}

@@ -250,6 +250,14 @@ export class WSMediaCenter extends WSPlayerClient{
             console.error("[WSMediaCenter]<objVideo>更新时出错",v,controller)
         };
         super.objVideo=v;
+        this.renderVideoInfo(v);
+    }
+    // 展示视频信息
+    static renderVideoInfo(v){
+        let $title=this.$playerController.querySelector(".videoInfo .title");
+        if($title)$title.innerText=v.title;
+        let $poster=this.$playerController.querySelector(".videoInfo .poster");
+        if($poster)$poster.src=v.poster;
     }
     // 播放计时器
     static set timerPlay(v){

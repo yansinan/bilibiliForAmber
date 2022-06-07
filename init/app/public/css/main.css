@@ -48,24 +48,67 @@ body{
     position: relative;
 
 }
+.player .video{
+    width:100%;
+    min-height:15rem;
+    position: relative;
+    /* padding-left: 0px; */
+}
+.player .videoInfo,
 .player .centeredVideo{
     width:100%;
+    /* height:100% */
 }
-.player .playControl{
+.player .videoInfo{
+    position: absolute;
+    top:0px;
+    max-width: calc(100% - var(--bs-gutter-x));
+}
+.player .videoInfo .poster{
+    width:100%;
+    object-fit: cover;
+}
+.player .videoInfo .title{
+    width:100%;
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+}
+
+/* 控制按钮容器 */
+.player .manager{
     display: flex;
-    justify-content: space-around;
+    justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
 }
-.player .playControl .btn{
+.player .manager .placyback.progress{
+    flex:1 1 100%;
+    height: 1rem;
+}
+.player .manager .placyback.progress .progress-bar{
+    /* height:2px; */
+}
+
+.player .manager .btn{
     justify-content: center;
     align-items: center;
     flex:1 1 auto;
     align-items: center;
-    margin: 1rem 1rem;
+    margin: 1rem 0rem;
 }
-.player .playControl .playlist{
+.player .manager .controls.btn-group{
+    flex: 0 1 25%;
+}
+.player .manager .restNow{
     display: flex;
-    flex:2 1 auto;
+    /* flex:2 1 auto; */
+    flex: 0 1 30%;
+}
+.player .manager .playlist{
+    display: flex;
+    /* flex:2 1 auto; */
+    flex: 0 1 25%;
 }
 .player .playerOverlay{
     display: none;
