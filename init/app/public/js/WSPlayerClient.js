@@ -216,8 +216,7 @@ export class WSMediaCenter extends WSPlayerClient{
         if(v && v.src && controller){
             // 同一个视频
             if(v.src==vBefore.src){
-                
-                if(!v.isPause){
+                if(!v.paused){
                     // 之前ended的视频又发回来：
                     if(vBefore.ended){
                         // if(v.ended==false)debugger;
@@ -227,7 +226,7 @@ export class WSMediaCenter extends WSPlayerClient{
                             controller.load(v);
                         }
                     }else{
-                        console.log(`[objVideo]同一个视频，之前没播完，现在想继续=>resume`,v,vBefore)
+                        // console.log(`[objVideo]同一个视频，之前没播完，现在想继续=>resume`,v,vBefore)
                     }
                     controller.play();//变成!ended=>是循环播放
                 }else{
@@ -250,19 +249,29 @@ export class WSMediaCenter extends WSPlayerClient{
             console.error("[WSMediaCenter]<objVideo>更新时出错",v,controller)
         };
         super.objVideo=v;
-        this.renderVideoInfo(v);
+        controller.renderVideoInfo(v);
+        controller.renderPlayback(v.currentTime,v.duration);
     }
-    // 展示视频信息
-    static renderVideoInfo(v){
-        let $title=this.$playerController.querySelector(".videoInfo .title");
-        if($title)$title.innerText=v.title;
-        let $poster=this.$playerController.querySelector(".videoInfo .poster");
-        if($poster)$poster.src=v.poster;
-    }
+    // // 展示视频信息
+    // static renderVideoInfo(v){
+    //     let $title=this.$playerController.querySelector(".videoInfo .title");
+    //     if($title)$title.innerText=v.title;
+    //     let $poster=this.$playerController.querySelector(".videoInfo .poster");
+    //     if($poster)$poster.src=v.poster;
+    //     let $playback=this.$playerController.querySelector(".videoInfo .playback.progress .progress-bar");
+    //     debugger
+    //     if($playback){
+    //         // UI显示
+    //         let percent=(v.currentTime/v.duration);
+    //         this.$timerResting.innerText= `${v.currentTime}/${v.duration}`;
+    //         this.$timerResting.setAttribute("aria-valuenow",percent);
+    //         this.$timerResting.style.setProperty("width",percent + "%");
+    //     }
+    // }
     // 播放计时器
     static set timerPlay(v){
         super.timerPlay=v;
-        console.log(`[WSMediaCenter]<timerPlay> from server (timeLeft)`,getDuration(v.timeLeft));
+        // console.log(`[WSMediaCenter]<timerPlay> from server (timeLeft)`,getDuration(v.timeLeft));
         if(super.timerPlay){
             if(this.$timerPlay){
                 // UI显示
@@ -270,7 +279,7 @@ export class WSMediaCenter extends WSPlayerClient{
                 this.$timerPlay.innerText= percent +"%";
                 this.$timerPlay.setAttribute("aria-valuenow",percent);
                 this.$timerPlay.style.setProperty("width",percent + "%");
-            }
+            }else debugger
             // 任意时刻获取信息，发现正在计时，显示计时器
             if(super.timerPlay.isTiming){
                 // 隐藏休息计时器;
@@ -292,7 +301,7 @@ export class WSMediaCenter extends WSPlayerClient{
     // 休息计时器
     static set timerResting(v){
         super.timerResting=v;
-        console.log(`[WSMediaCenter]<timerResting> from server (timePassed)`,getDuration(v.timePassed));
+        // console.log(`[WSMediaCenter]<timerResting> from server (timePassed)`,getDuration(v.timePassed));
         if(super.timerResting){
             if(this.$timerResting){
                 // UI显示
@@ -300,7 +309,7 @@ export class WSMediaCenter extends WSPlayerClient{
                 this.$timerResting.innerText= percent +"%";
                 this.$timerResting.setAttribute("aria-valuenow",percent);
                 this.$timerResting.style.setProperty("width",percent + "%");
-            }
+            }else debugger
             // 任意时刻获取信息，发现正在休息计时，显示休息计时器;关闭播放器计时器
             if(super.timerResting.isTiming){
                 // 隐藏播放计时器;
@@ -352,6 +361,7 @@ export class WSMediaCenter extends WSPlayerClient{
         const timer=e.detail;
         console.warn("[休息时间结束，可以继续播放了]")
         selfStatic.controller.openup();
+        selfStatic.command("updateStatus",[]);
         // 同步服务器信息,更新播放列表？;
         return {selfStatic,timer};        
     }

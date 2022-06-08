@@ -1,7 +1,7 @@
 //<script type="module">
 import {WSKeepAliveClient,WSMsg,WSDuplexAliveClient} from './WSKeepAliveClient.js';
 import {WSPlayerClient,WSMediaCenter} from './WSPlayerClient.js';
-import {ControllerPlayer} from './ControllerPlayer.js';
+import {ControllerPlayerUI} from './ControllerPlayer.js';
 //window.dictCameras=Camera.dictCameras;
 const MY_ID="dr";
 const MY_ROLE="parent";
@@ -17,7 +17,7 @@ class WSVideoPlayTimeManager extends WSMediaCenter{
         const that=this;
         // 初始化一个播放列表
         if(!that.__controller){
-            that.__controller=new ControllerPlayer(that.$playerController);
+            that.__controller=new ControllerPlayerUI(that.$playerController);
             // 给controller添加监听
             // that.__controller.addEventListener("STATUS_LIST",that.eStatusPlaylistChanged)
             // that.__controller.addEventListener("STATUS_VIDEO",that.eStatusVideoChanged)

@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-06 10:19:12
+ * @Last Modified time: 2022-06-08 01:13:20
  */
 'use strict';
 const url = require("url");
@@ -198,6 +198,20 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     console.log(`[requestPlayExtra]请求额外播放resVideo=>`,resVideo)
     if(!resVideo)return;
     else return this.helperReturnEvent({objVideo:resVideo,objPlayList:manager.obj,event:"REQUEST_PLAY_EXTRA"},"UPDATE_STATUS","*")
+  }
+  async requestPlay(){
+    const {wsWrapper,app,ws,manager}=this.helperConst(this);
+    let resVideo=manager.play();
+    console.log(`[requestPlay]请求播放resVideo=>`,resVideo)
+    if(!resVideo)return;
+    else return this.helperReturnEvent({objVideo:resVideo,objPlayList:manager.obj,event:"REQUEST_PLAY"},"UPDATE_STATUS","*")
+  }
+  async requestPause(){
+    const {wsWrapper,app,ws,manager}=this.helperConst(this);
+    let resVideo=manager.pause();
+    console.log(`[requestPause]请求播放resVideo=>`,resVideo)
+    if(!resVideo)return;
+    else return this.helperReturnEvent({objVideo:resVideo,objPlayList:manager.obj,event:"REQUEST_PAUSE"},"UPDATE_STATUS","*")
   }
   //  // "getPlayerNow"——获取当前视频
   // "setPlayerNow"——请求播放某个视频

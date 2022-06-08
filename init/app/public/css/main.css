@@ -63,6 +63,14 @@ body{
     position: absolute;
     top:0px;
     max-width: calc(100% - var(--bs-gutter-x));
+    transition-property: opacity;
+    transition-duration: 1s;
+}
+.player.loadeddata .videoInfo{
+    opacity: 1;
+}
+.player.playing .videoInfo{
+    opacity: 0;
 }
 .player .videoInfo .poster{
     width:100%;
@@ -82,7 +90,6 @@ body{
     color: white;
     height: 3rem;
 }
-
 /* 控制按钮容器 */
 .player .manager{
     display: flex;
@@ -107,6 +114,29 @@ body{
 }
 .player .manager .controls.btn-group{
     flex: 0 1 25%;
+}
+
+/* 非暂停中显示暂停 */
+
+.player.play .manager .controls.btn-group .play,
+.player.playing .manager .controls.btn-group .play
+{
+    display:none;
+}
+.player .manager .controls.btn-group .play,
+.player.loadeddata .manager .controls.btn-group .play,
+.player.ended .manager .controls.btn-group .play,
+.player.pause .manager .controls.btn-group .play{
+    display:block;
+}
+
+.player.play .manager .controls.btn-group .pause,
+.player.playing .manager .controls.btn-group .pause{
+    display:block;
+}
+.player .manager .controls.btn-group .pause,
+.player.pause .manager .controls.btn-group .pause{
+    display:none;
 }
 .player .manager .restNow{
     display: flex;

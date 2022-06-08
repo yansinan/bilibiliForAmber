@@ -1,13 +1,18 @@
 // 用于播放列表;
 // import {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection} from './playlist.js';
 
+import { getDuration } from "./Timer.js";
+
 export class ControllerPlayer extends EventTarget{
+
     //与服务器同步频率
     timerInternalSync=false;
 
     nowVideo=false;
     // UI
-    $player=false;
+    $container=false;
+    get $player(){return this.$container.querySelector("video")};
+    // $player=false;
 
     dispatchEvent(event,detail){
         super.dispatchEvent(new CustomEvent(event,{detail}));
@@ -16,12 +21,12 @@ export class ControllerPlayer extends EventTarget{
     // STATUS_VIDEO
     // STATUS_TIMER    
     // STATUS_RESTING
-    constructor(in$player){
+    constructor(in$container){
+        if(!in$container)debugger
         super();
-        this.$player=in$player;
+        this.$container=in$container || document.querySelector("video").parentElement;
         // 添加播放器监听
         this.initPlayer(this.$player);
-
         this.addEventListener("STATUS_VIDEO",this.eVideo)
     }
     //播放列表管理
@@ -59,15 +64,24 @@ export class ControllerPlayer extends EventTarget{
         }
         return false
     }
+    // play的返回函数
+    resPlay(res){
+        console.log(`[ControllerPlayer]$player is played`)
+        return this;
+    }
     play(){
         const that=this;
-        if(!this.$player.play)return false;
+        if(!this.$player.play || !this.$player.paused)return false;
         // this.$player.controls = true;
         this.$player.play().then(res=>{
-            console.log(`[ControllerPlayer]$player is played`)
+            that.resPlay(res);
         }).catch(e=>{
             let error=e.message;
-            if(error!="play() failed because the user didn't interact with the document first.")console.error(`[ControllerPlayer]$player.play()错误：`,e.message)
+            if(error!="play() failed because the user didn't interact with the document first."){
+                console.error(`[ControllerPlayer]$player.play()错误：`,e.message);
+                that.$player
+                debugger;
+            }
             else that.pause();
         })
     }
@@ -115,12 +129,37 @@ export class ControllerPlayer extends EventTarget{
                 ended:$player.ended,
                 played:$player.played,
                 currentTime :$player.currentTime,
+                duration:$player.duration,
                 volume:$player.volume,
                 src:$player.src.replace(window.location.origin,""),
             })
-            // let j=JSON.stringify($player);// j={}
-            // console.log(`[ControllerPlaylist]$player status update`,event);
+            // 同步状态到class
+            that.$container.classList.remove("playing","play","pause","ended","volumechange","loadeddata");
+            that.$container.classList.add(event);
         }
+        function stopInteral(){clearInterval(that.timerInternalSync);}
+        // 播放时同步播放进度到服务器
+        $p.addEventListener("playing",(e)=>{
+            stopInteral()
+            that.timerInternalSync=setInterval(()=>{
+                const $player=that.$player;
+                if(!$player)debugger;
+                that.dispatchEvent("STATUS_VIDEO",{
+                    event:"timeupdate",
+                    paused:$player.paused,
+                    ended:$player.ended,
+                    played:$player.played,
+                    currentTime :$player.currentTime,
+                    duration:$player.duration,
+                    volume:$player.volume,
+                    src:$player.src.replace(window.location.origin,""),
+                })
+            },1000);
+        });
+        $p.addEventListener("pause",stopInteral);
+        $p.addEventListener("ended",stopInteral);
+        $p.addEventListener("loadeddata",stopInteral);
+        $p.addEventListener("loadstart",stopInteral);
     }
 
     // 播放器事件
@@ -133,23 +172,78 @@ export class ControllerPlayer extends EventTarget{
         return event;
     }
 }
+// 带视频附属信息的
+export class ControllerPlayerInfo extends ControllerPlayer{
 
-export class ControllerPlayerUI extends ControllerPlayer{
-    $playerController=false;
-    get $player(){return this.$playerController.querySelector("video")};
-    get $playerOverlay(){return window.$playerOverlay};
-
-    constructor(in$playerController){
-        if(!in$playerController)debugger
-        super(in$playerController.querySelector("video"));
-
-        this.$playerController=in$playerController || window.videoElement.parentElement;
-        // 添加播放器监听
-        this.initPlayer(this.$player);
-        this.addEventListener("STATUS_VIDEO",this.eVideo)
+    // 展示视频信息
+    renderVideoInfo(v){
+        const $videoInfo=this.$container.querySelector(".videoInfo");
+        let $title=$videoInfo.querySelector(".title");
+        if($title)$title.innerText=v.title;
+        let $poster=$videoInfo.querySelector(".poster");
+        if($poster && v.poster)$poster.src=v.poster;
+    }
+    renderPlayback(currentTime,duration){
+        if(currentTime===undefined || duration===undefined)return false;
+        // isNaN(currentTime)
+        const $container=this.$container
+        let $playback=this.$container.querySelector(".placyback.progress .progress-bar");
+        if($playback){
+            // UI显示
+            let percent=Math.round((currentTime/duration)*100) || 0;
+            $playback.innerText= `${getDuration(currentTime*1000)}/${getDuration(duration*1000)}`;
+            $playback.setAttribute("aria-valuenow",percent);
+            $playback.style.setProperty("width",percent + "%");
+        }
+    }
+}
+export class ControllerPlayerUI extends ControllerPlayerInfo{
+    constructor(in$container){
+        super(in$container);
         // 初始化UI
         this.initUI();
     }
+    // UI
+    initUI(){
+        const $manager=this.$container.querySelector(".manager");
+        const $bnPlay=$manager.querySelector(".btn.play");
+        const $bnPause=$manager.querySelector(".btn.pause");
+        const $bnNext=$manager.querySelector(".btn.next");
+        const $bnPrev=$manager.querySelector(".btn.prev");
+        const $bnStop=$manager.querySelector(".btn.stop");
+
+        $bnPlay && $bnPlay.addEventListener("click",this.eBnPlay);
+        $bnPause && $bnPause.addEventListener("click",this.eBnPause);
+        $bnNext && $bnNext.addEventListener("click",this.eBnNext);
+        $bnPrev && $bnPrev.addEventListener("click",this.eBnPrev);
+
+        $bnStop && $bnStop.addEventListener("click",this.eBnRestNow);
+    }
+    // 从UI触发的普通播放按钮
+    eBnPlay(e){
+        document.ws && document.ws.command('requestPlay',[]);
+    }
+    // 从UI触发的普通暂停按钮
+    eBnPause(e){
+        document.ws && document.ws.command('requestPause',[]);
+    }
+    // 从UI触发的下一个按钮
+    eBnNext(e){
+        document.ws && document.ws.command('requestPlayNext',[]);
+    }
+    // 从UI触发的下一个按钮
+    eBnPrev(e){
+        document.ws && document.ws.command('requestPlayPrev',[]);
+    }
+    // 从UI触发的现在休息按钮
+    eBnRestNow(e){
+        document.ws && document.ws.command('restNow',[])
+    }   
+}
+export class ControllerPlayerExtraPlay extends ControllerPlayerUI{
+    get $playerOverlay(){return window.$playerOverlay};
+
+
     // 显示overlay
     showOverlay(){
         this.$playerOverlay.classList.add("show");
@@ -164,23 +258,12 @@ export class ControllerPlayerUI extends ControllerPlayer{
         // UI隐藏playerOverlay
         this.hideOverlay();        
     }
-    play(){
-        const that=this;
-        if(!this.$player.play)return false;
-        // this.$player.controls = true;
-        this.$player.play().then(res=>{
-            console.log(`[ControllerPlayer]$player is played`)
-            // UI隐藏playerOverlay
-            this.hideOverlay();
-        }).catch(e=>{
-            let error=e.message;
-            if(error!="play() failed because the user didn't interact with the document first."){
-                console.error(`[ControllerPlayer]$player.play()错误：`,e.message);
-                that.$player
-                debugger;
-            }
-            else that.pause();
-        })
+    // play的返回函数
+    resPlay(res){
+        const that=super.resPlay(res)
+        // UI隐藏playerOverlay
+        that.hideOverlay();
+        return res;
     }
     openup(){
         super.openup();
@@ -189,8 +272,9 @@ export class ControllerPlayerUI extends ControllerPlayer{
     }
     // UI
     initUI(){
-        const $bnPlayExtra=this.$playerController.querySelector(".btn.playExtra");
-        const $bnRestNow=this.$playerController.querySelector(".btn.restNow");
+        super.initUI();
+        const $bnPlayExtra=this.$container.querySelector(".btn.playExtra");
+        const $bnRestNow=this.$container.querySelector(".btn.restNow");
         $bnRestNow && $bnRestNow.addEventListener("click",this.eBnRestNow);
         $bnPlayExtra && $bnPlayExtra.addEventListener("click",this.eBnPlayExtra);
     }
@@ -198,8 +282,4 @@ export class ControllerPlayerUI extends ControllerPlayer{
     eBnPlayExtra(e){
         document.ws && document.ws.command('requestPlayExtra',[]);
     }
-    // 从UI触发的现在休息按钮
-    eBnRestNow(e){
-        document.ws && document.ws.command('restNow',[])
-    }    
 }

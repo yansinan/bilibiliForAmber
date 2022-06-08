@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:49:41 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-07 06:13:55
+ * @Last Modified time: 2022-06-08 00:45:27
  */
 // 用于播放列表;
 const {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection}  = require("./playlist");
@@ -93,10 +93,18 @@ class ControllerPlaylist extends ArrPlaylist{
         // this.$player.src=objMedia.src;
         // this.$player.load();
     }
-    play(video){
-        
+    // 普通播放;
+    play(){
+        if(!this.isResting && this.now && this.resume()){
+            this.now.paused=false;
+            return this.now;
+        }else{
+            console.warn(`[Controller]<play>失败原因:`,`isResting=${this.isResting}`,`isTimeUp=${this.isTimeUp}`,"nowVideo",this.now)
+            return false;
+        }
     }
-    playNow(){
+    // 继续timerPlay
+    resume(){
         // this.$player.play().then(res=>{
         //     console.log(`[ControllerPlayer]$player is played`)
         // }).catch(e=>{
@@ -107,7 +115,12 @@ class ControllerPlaylist extends ArrPlaylist{
         // 播放即计时；计时器会自动通知前端
         this.timerPlay = this.timerPlay || this.resetTimerPlay(this.timePlay);
         // 前端resume;前端loaddata后play；前端playExtra
-        if(!this.timerPlay.isEnded)this.timerPlay.start();
+        if(!this.timerPlay.isEnded){
+            this.timerPlay.start();
+            return true;
+        }else{
+            return false;
+        }
     }
     // 判断是否播放结尾;
     playExtra(){
@@ -120,11 +133,16 @@ class ControllerPlaylist extends ArrPlaylist{
             return false;
         }
     }
-    pause(){}
-    pauseNow(){
+    pause(){
         // 暂停则暂停计时；计时器会自动通知前端
         this.timerPlay = this.timerPlay || this.resetTimerPlay(this.timePlay);
         this.timerPlay.pause();
+        if(this.now){
+            this.now.paused=true;
+            return this.now;
+        }else{
+            return false;
+        }
     }
     
     // 添加一个新的时间控制器
@@ -204,6 +222,8 @@ class ControllerPlaylist extends ArrPlaylist{
     // 开始可以播放:停止休息计时器（通知前端）新建或
     readyToPlay(inStrTime){
         if(!inStrTime)debugger;
+        // 通知停止播放:后面返回事件+objVideo
+        if(this.now)this.now.paused=true;
         const timerPlay=this.resetTimerPlay(inStrTime);
         // 暂停休息计时
         this.isResting=false;
@@ -211,6 +231,7 @@ class ControllerPlaylist extends ArrPlaylist{
         return {
             objTimerResting:this.timerResting && this.timerResting.obj,
             objTimerPlay:this.timerPlay && this.timerPlay.obj,
+            objVideo:this.now,
         }
     }
     get isResting(){
@@ -295,6 +316,7 @@ class ControllerPlaylist extends ArrPlaylist{
         let videoClientPlayerNow=manager.findBySrc(srcClientPlayerNow);
         if(!videoClientPlayerNow){
           debugger;
+          console.warn("[Controller]客户端上传src列表中没找到",srcClientPlayerNow,manager.length)
           return;
         }
         // 同步
@@ -323,26 +345,33 @@ class ControllerPlaylist extends ArrPlaylist{
         }else{
             // 播放时间只在这些情况同步
             videoClientPlayerNow.timePlayback=vDataClient.currentTime;
+            videoClientPlayerNow.currentTime=vDataClient.currentTime;
+            videoClientPlayerNow.duration=vDataClient.duration;
         }
     
 
         // 视频正在播放
-        if(event=="playing" || event=="pause" || event=="play" || event=="loadeddata"){
+        if(event=="playing" || event=="pause" || event=="play" || event=="loadeddata" || event=="timeupdate"){
             // 通知其他人
             // videoClientPlayerNow.isNow=true;
             manager.now=videoClientPlayerNow; //只改变了__idxNow 和 played=false
             //当播放准备开始时(之前被暂停或者由于数据缺乏被暂缓)被触发
             // 播放即计时；计时器会自动通知前端开始计时
             if(event=="playing" || event=="play"){
-                const resPlay=manager.playNow();
+                const resPlay=manager.resume();
             }
             // 暂停则暂停计时；计时器会自动通知前端恢复当前计时
             if(event=="pause"){
-                const resPause=manager.pauseNow();
+                const resPause=manager.pause();
             }
             // 添加到结果
             res.data.objVideo=videoClientPlayerNow;
-            res.data.objPlaylist=manager.obj;//播放列表    
+            if(event=="timeupdate"){
+                res.event="UPDATE_STATUS";
+                res.target="*";
+            }else{
+                res.data.objPlaylist=manager.obj;//播放列表
+            }
         }
         return res;
     }

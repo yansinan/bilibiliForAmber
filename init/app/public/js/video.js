@@ -1,5 +1,5 @@
 //<script type="module">
-import {ControllerPlayerUI} from './ControllerPlayer.js';
+import {ControllerPlayerExtraPlay} from './ControllerPlayer.js';
 import {WSPlayerClient,WSMediaCenter} from './WSPlayerClient.js';
 const MY_ID="amber";
 // 用于与服务器通信：处理信息，发布命令
@@ -16,12 +16,12 @@ class WSVideoPlayer extends WSMediaCenter{
         // 控制显示offcanvas
         return bootstrap.Offcanvas.getOrCreateInstance(this.$offcanvasSandglass);
     }
-    // 覆盖父类，用新的ControllerPlayerUI
+    // 覆盖父类，用新的ControllerPlayerExtraPlay
     static get controller(){
         const that=this;
         // 初始化一个播放列表
         if(!that.__controller){
-            that.__controller=new ControllerPlayerUI(that.$playerController);
+            that.__controller=new ControllerPlayerExtraPlay(that.$playerController);
         }
         const controller=that.__controller
         // 给controller添加监听
@@ -79,7 +79,7 @@ class WSVideoPlayer extends WSMediaCenter{
         const that=WSVideoPlayer;
         let statusPlayer=e.detail;
         const event=e.detail.event;
-        console.log(`[eStatusVideoChanged]新状态:${event}`,statusPlayer)
+        if(event!="timeupdate")console.log(`[eStatusVideoChanged]新状态:${event}`,statusPlayer)
         // // 单个视频播放结束
         // if(event=="ended"){
         //     // 考虑是否下一个
