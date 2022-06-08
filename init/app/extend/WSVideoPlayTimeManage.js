@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-08 01:13:20
+ * @Last Modified time: 2022-06-08 09:18:45
  */
 'use strict';
 const url = require("url");
@@ -213,6 +213,25 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     if(!resVideo)return;
     else return this.helperReturnEvent({objVideo:resVideo,objPlayList:manager.obj,event:"REQUEST_PAUSE"},"UPDATE_STATUS","*")
   }
+  // 改变超时播放许可
+  async setControllerExtraPlay(inBool){
+    const {wsWrapper,app,ws,manager}=this.helperConst(this);
+    manager.isExtraPlayEnabled=inBool;
+    let objPlaylist=Object.assign({},manager.obj);
+    delete objPlaylist.list;
+    return this.helperReturnEvent({objPlaylist,event:"setControllerExtraPlay"},"UPDATE_STATUS","*")
+  }
+  // 改变超时播放许可
+  async requestControllerPlayMode(inData){
+    const {wsWrapper,app,ws,manager}=this.helperConst(this);
+    for(let k in inData){
+      manager[k]=inData[k];
+    }
+    let objPlaylist=Object.assign({},manager.obj);
+    delete objPlaylist.list;
+    return this.helperReturnEvent({objPlaylist,event:"requestControllerPlayMode"},"UPDATE_STATUS","*")
+  }
+
   //  // "getPlayerNow"——获取当前视频
   // "setPlayerNow"——请求播放某个视频
   // "setPlayerPause"——请求暂停当前视频

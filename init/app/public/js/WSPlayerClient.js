@@ -31,7 +31,7 @@ export class WSPlayerClient extends WSDuplexAliveClient{
     }
     static set playlist(v){
         if(!v)return;
-        this.__playlist=v;
+        this.__playlist=Object.assign(this.__playlist,v);
         this.dispatchEvent(new CustomEvent("UPDATE_PLAYLIST",{detail:this.__playlist}))
     }
     static get listFavorites(){
@@ -47,7 +47,7 @@ export class WSPlayerClient extends WSDuplexAliveClient{
     }
     static set objVideo(v){
         if(!v)return;
-        this.__objVideo=v;
+        this.__objVideo=Object.assign(this.__objVideo,v);;
         this.dispatchEvent(new CustomEvent("UPDATE_VIDEO",{detail:this.__objVideo}))
     }
     static get timerPlay(){ return this.__timerPlay; }
@@ -168,19 +168,21 @@ export class WSMediaCenter extends WSPlayerClient{
         super.playlist=v;
         // this==WSVideoPlayTimeManager
         const that=this;
-        console.debug("[WSVideoPlayTimeManager]<playlist>{playlist.idxNow==}",that.__playlist.idxNow);
-        // nunjucks渲染播放列表dom
-        var strDomPlaylist = nunjucks.render('/templates/playlist.nj', { playlist: that.__playlist });
-        let domToAppend=document.createRange().createContextualFragment(strDomPlaylist);
-        // 添加到document
-        const $containerPlaylist=window.$playlist.querySelector(".offcanvas-body");
-        $containerPlaylist.replaceChildren(domToAppend)
-        // 控制显示offcanvas
-        const bOffcanvasPlaylist=bootstrap.Offcanvas.getOrCreateInstance(window.$playlist)
-        bOffcanvasPlaylist.show();
-        setTimeout(()=>{
-            bOffcanvasPlaylist.hide();
-        },1500)
+        if(v.list){
+            console.debug("[WSVideoPlayTimeManager]<playlist>{playlist.idxNow==}",that.__playlist.idxNow);
+            // nunjucks渲染播放列表dom
+            var strDomPlaylist = nunjucks.render('/templates/playlist.nj', { playlist: that.__playlist });
+            let domToAppend=document.createRange().createContextualFragment(strDomPlaylist);
+            // 添加到document
+            const $containerPlaylist=window.$playlist.querySelector(".offcanvas-body");
+            $containerPlaylist.replaceChildren(domToAppend)
+            // 控制显示offcanvas
+            const bOffcanvasPlaylist=bootstrap.Offcanvas.getOrCreateInstance(window.$playlist)
+            bOffcanvasPlaylist.show();
+            setTimeout(()=>{
+                bOffcanvasPlaylist.hide();
+            },1500)
+        }
     }
 
 

@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:53:48 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-03 07:41:28
+ * @Last Modified time: 2022-06-08 09:28:00
  */
 'use strict';
 const url = require("url");
@@ -217,7 +217,7 @@ class ArrPlaylist extends Array{
         this.__isRandom=v;
         if(v)this.isSingle=false;
     }
-	get isLoop(){return this.__isSingle;}
+	get isLoop(){return this.__isLoop;}
     set isLoop(v){this.__isLoop=v;}
     get json(){
         return JSON.stringify(this.obj)

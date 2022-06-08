@@ -203,6 +203,22 @@ export class ControllerPlayerUI extends ControllerPlayerInfo{
         // 初始化UI
         this.initUI();
     }
+    __getDomPlayControl(){
+        const $manager=document;//this.$container.querySelector(".manager");
+        const $isLoop = $manager.getElementsByName("isLoop");        
+        const $isSingle= $manager.getElementsByName("isSingle");
+        const $isRandom=$manager.getElementsByName("isRandom");
+
+        const $isExtraPlay=$manager.getElementById("$statusExtraPlayStatus");
+        const $isExtraPlayEnabled=$manager.getElementById("$switchIsExtraPlayEnable");
+        return{
+            $isLoop:$isLoop.length>0?$isLoop :false,
+            $isSingle:$isSingle.length>0?$isSingle :false,
+            $isRandom:$isRandom.length>0?$isRandom :false,
+            $isExtraPlay        ,
+            $isExtraPlayEnabled ,
+        }
+    }
     // UI
     initUI(){
         const $manager=this.$container.querySelector(".manager");
@@ -218,6 +234,33 @@ export class ControllerPlayerUI extends ControllerPlayerInfo{
         $bnPrev && $bnPrev.addEventListener("click",this.eBnPrev);
 
         $bnStop && $bnStop.addEventListener("click",this.eBnRestNow);
+        const {
+            $isLoop             ,
+            $isSingle            ,
+            $isRandom           ,
+            $isExtraPlay        ,
+            $isExtraPlayEnabled ,
+        }=this.__getDomPlayControl();
+        function eRadio(e){
+            const key=e.target.name;
+            const $manager=document;//this.$container.querySelector(".manager");
+            const $listRadios = $manager.getElementsByName(key);        
+            let objRes={};
+    
+            objRes[key]=!$listRadios[0].checked;
+            document.ws && document.ws.command('requestControllerPlayMode',[objRes]);
+            return objRes;
+        }
+        if($isLoop)$isLoop[0].addEventListener("input" , eRadio);
+        if($isSingle)$isSingle[0].addEventListener("input", eRadio);
+        if($isRandom)$isRandom[0].addEventListener("input",eRadio);
+        if($isLoop)$isLoop[1].addEventListener("input" , eRadio);
+        if($isSingle)$isSingle[1].addEventListener("input", eRadio);
+        if($isRandom)$isRandom[1].addEventListener("input",eRadio);
+        if($isExtraPlayEnabled)$isExtraPlayEnabled.addEventListener("change",(e)=>{
+            document.ws && document.ws.command('setControllerExtraPlay',[e.target.checked]);
+        })
+
     }
     // 从UI触发的普通播放按钮
     eBnPlay(e){
@@ -238,7 +281,56 @@ export class ControllerPlayerUI extends ControllerPlayerInfo{
     // 从UI触发的现在休息按钮
     eBnRestNow(e){
         document.ws && document.ws.command('restNow',[])
-    }   
+    }
+    // 同步显示服务器播放模式
+    syncPlayControl(objPlayControl){
+        const {
+            $isLoop             ,
+            $isSingle            ,
+            $isRandom           ,
+            $isExtraPlay        ,
+            $isExtraPlayEnabled ,
+        }=this.__getDomPlayControl();
+
+        if($isLoop){
+            $isLoop[0].checked=!objPlayControl.isLoop;
+            $isLoop[1].checked=objPlayControl.isLoop;
+        }
+        if($isSingle){
+            $isSingle[0].checked=!objPlayControl.isSingle;
+            $isSingle[1].checked=objPlayControl.isSingle;
+        }
+        if($isRandom){
+            $isRandom[0].checked=!objPlayControl.isRandom;
+            $isRandom[1].checked=objPlayControl.isRandom;
+        }
+        if($isExtraPlay){
+            if(objPlayControl.$isExtraPlayEnabled){
+                $isExtraPlay.innerText="关闭";
+                $isExtraPlay.classList.remove("btn-success","btn-warning","btn-danger");
+                $isExtraPlay.classList.add("btn-secondary");
+            }
+            else{
+                $isExtraPlay.innerText="开启";
+                if(objPlayControl.isExtraPlaying){
+                    $isExtraPlay.innerText="正在超时播放";
+                    $isExtraPlay.classList.remove("btn-secondary","btn-warning","btn-danger");
+                    $isExtraPlay.classList.add("btn-success");
+                }else{
+                    if(objPlayControl.isExtraEnded) {
+                        $isExtraPlay.innerText="超时播放已结束";
+                        $isExtraPlay.classList.remove("btn-secondary","btn-success","btn-warning");
+                        $isExtraPlay.classList.add("btn-danger");
+                    }else {
+                        $isExtraPlay.innerText="正在计时播放";
+                        $isExtraPlay.classList.remove("btn-secondary","btn-success","btn-danger");
+                        $isExtraPlay.classList.add("btn-warning");
+                    }
+                }
+            }
+        }
+        if($isExtraPlayEnabled)$switchIsExtraPlayEnable.checked=objPlayControl.isExtraPlayEnabled?true:false;
+    }
 }
 export class ControllerPlayerExtraPlay extends ControllerPlayerUI{
     get $playerOverlay(){return window.$playerOverlay};

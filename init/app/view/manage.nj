@@ -19,6 +19,38 @@
 <div id="$controllerPlayer" class="row player ">
     {{ Player(false) }}
     <div class="timerControl accordion" id="accordionController">
+        <div class="playMode accordion-item">
+            <h2 class="accordion-header" id="playModeHeader">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#playModeContainer" aria-expanded="false" aria-controls="playModeContainer">
+                    播放模式
+                </button>
+            </h2>
+            <div id="playModeContainer" class="accordion-collapse collapse" aria-labelledby="playModeHeader" data-bs-parent="#accordionController">
+                <div class="accordion-body">
+                    {# 是否循环 #}
+                    <div class="item input-group">
+                        <input type="radio" class="btn-check" name="isLoop" id="$radioIsLoopFalse" autocomplete="off">
+                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsLoopFalse"><i class="bi-list-ol"></i></label>
+                        <input type="radio" class="btn-check" name="isLoop" id="$radioIsLoop" autocomplete="off">
+                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsLoop"><i class="bi-arrow-clockwise"></i></label>
+                    </div>
+                    {# 单个 #}
+                    <div class="item input-group">
+                        <input type="radio" class="btn-check" name="isSingle" id="$radioIsSingleFalse" autocomplete="off">
+                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsSingleFalse">多</label>
+                        <input type="radio" class="btn-check" name="isSingle" id="$radioIsSingle" autocomplete="off">
+                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsSingle">单</label>
+                    </div>
+                    {# 随机 #}
+                    <div class="item input-group">
+                        <input type="radio" class="btn-check" name="isRandom" id="$radioIsRandomFalse" checked autocomplete="off">
+                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsRandomFalse"><i class="bi-arrow-right"></i></label>
+                        <input type="radio" class="btn-check" name="isRandom" id="$radioIsRandom" checked autocomplete="off">
+                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsRandom"><i class="bi-shuffle"></i></label>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <div class="timerSetting accordion-item">
             <h2 class="accordion-header" id="timerSettingHeader">
@@ -59,46 +91,18 @@
             <h2 class="accordion-header" id="extraPlayHeader">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#extraPlayContainer" aria-expanded="false" aria-controls="extraPlayContainer">
                     超时播放
+                    {# 额外播放状态 #}
+                    {# <input type="checkbox" class="btn-check" id="$statusExtraPlayStatus" autocomplete="off"> #}
+                    {# <label class="btn btn-outline-secondary btn-sm" for="$statusExtraPlayStatus">超时播放</label> #}
+                    <span id="$statusExtraPlayStatus" class="badge btn-secondary">超时播放</span>
                 </button>
             </h2>
             <div id="extraPlayContainer" class="accordion-collapse collapse" aria-labelledby="extraPlayHeader" data-bs-parent="#accordionController">
                 <div class="accordion-body">
                     {# 是否允许额外播放 #}
                     <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" id="$switchIsExtraPlayEnable" checked>
+                        <input class="form-check-input" type="checkbox" id="$switchIsExtraPlayEnable">
                         <label class="form-check-label" for="$switchIsExtraPlayEnable">超时后允许播完视频</label>
-                    </div>
-                    {# 额外播放状态 #}
-                    <input type="checkbox" class="btn-check" id="$statusExtraPlayStatus" checked autocomplete="off">
-                    <label class="btn btn-outline-secondary btn-sm" for="$statusExtraPlayStatus">超时播放</label>
-                </div>
-            </div>
-        </div>
-        <div class="playMode accordion-item">
-            <h2 class="accordion-header" id="playModeHeader">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#playModeContainer" aria-expanded="false" aria-controls="playModeContainer">
-                    播放模式
-                </button>
-            </h2>
-            <div id="playModeContainer" class="accordion-collapse collapse" aria-labelledby="playModeHeader" data-bs-parent="#accordionController">
-                <div class="accordion-body">
-                    {# 是否循环 #}
-                    <div class="item input-group">
-                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsLoop"><i class="bi-list-ol"></i></label>
-                        <input type="checkbox" class="btn-check" id="$radioIsLoop" checked autocomplete="off">
-                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsLoop"><i class="bi-arrow-clockwise"></i></label>
-                    </div>
-                    {# 单个 #}
-                    <div class="item input-group">
-                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsSingle">多</label>
-                        <input type="checkbox" class="btn-check" id="$radioIsSingle" checked autocomplete="off">
-                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsSingle">单</label>
-                    </div>
-                    {# 随机 #}
-                    <div class="item input-group">
-                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsRandom"><i class="bi-arrow-right"></i></label>
-                        <input type="checkbox" class="btn-check" id="$radioIsRandom" checked autocomplete="off">
-                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsRandom"><i class="bi-shuffle"></i></label>
                     </div>
                 </div>
             </div>

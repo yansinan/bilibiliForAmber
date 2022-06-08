@@ -27,7 +27,14 @@ class WSVideoPlayTimeManager extends WSMediaCenter{
         }
         return that.__controller
     };
-
+    // // // 播放列表更新
+    static set playlist(v){
+        super.playlist=v;
+        // this==WSVideoPlayTimeManager
+        const that=this;
+        // 同步显示播放状态
+        this.controller.syncPlayControl(this.__playlist);
+    }
     // 按钮功能
     static initUI(){
         const selfStatic=this;
