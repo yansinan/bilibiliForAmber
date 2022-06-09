@@ -36,12 +36,15 @@
     <body>
 
         <div class="container-fluid main">
-            {% block top %}
-            {# 顶部 #}
+            {% block search %}
             {# 搜索 #}
             <div class="row search">
             {% include "./search.nj" %}                
             </div>
+            {% endblock %}
+
+            {% block top %}
+            {# 顶部 #}
             <div id="$timerContainer" class="row timer">
                 <div class="timerPlay progress">
                     <div id="$timerPlay" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" style="width:100%;">100%</div>
@@ -62,16 +65,18 @@
             
             {% block collection %}
                 {# 专辑列表 #}
+                {#-
                 <div id="listVideos" class="row listCollection">
                 {{Collection(objCollection," collapsable")}}
                 </div>
+                -#}
             {% endblock %}
 
             {% block favorites %}
                 {# 收藏夹 #}
                 <div class="row favorites">  
                 {% include "./favorites.nj" %}
-            </div>
+                </div>
             {% endblock %}
 
         </div>

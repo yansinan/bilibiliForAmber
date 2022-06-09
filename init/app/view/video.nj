@@ -10,6 +10,9 @@
 {% endblock %}
 
 
+{# 隐藏搜索 #}
+{% block search %}
+{% endblock %}
 
 {% block overlays %}
 <div class="offcanvasSandglass offcanvas offcanvas-bottom" tabindex="-1" id="$offcanvasSandglass" aria-labelledby="offcanvasBottomLabel">
