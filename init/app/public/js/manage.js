@@ -9,7 +9,6 @@ const MY_ROLE="parent";
 class WSVideoPlayTimeManager extends WSMediaCenter{
     static initWebsocket(MY_ID){
         super.initWebsocket(MY_ROLE,MY_ID);
-        this.initUI();
         return this;
     }
     // 覆盖
@@ -32,28 +31,15 @@ class WSVideoPlayTimeManager extends WSMediaCenter{
         super.playlist=v;
         // this==WSVideoPlayTimeManager
         const that=this;
+        // 同步计时器
+        this.controller.syncTimerControl(this.__playlist);
         // 同步显示播放状态
         this.controller.syncPlayControl(this.__playlist);
         // 同步分段信息
         this.controller.syncSectionPlay(this.__playlist);
     }
-    // 按钮功能
-    static initUI(){
-        const selfStatic=this;
-        this.$bnRestNow=window.$bnRestNow;
-        this.$bnReadyToPlay=window.$bnReadyToPlay;
-        this.$bnRestNow.addEventListener("click",(e)=>{
-            let time=e.target.parentElement.querySelector("input").value;
-            selfStatic.command("restNow",[1000*time]);
-        })
-        this.$bnReadyToPlay.addEventListener("click",(e)=>{
-            let time=e.target.parentElement.querySelector("input").value;
-            selfStatic.command("readyToPlay",[1000*time]);
-        })
 
-    }
 }
-nunjucks.configure('/public', { autoescape: true });
 // 初始化
 document.ws=WSVideoPlayTimeManager.initWebsocket(MY_ID);
 

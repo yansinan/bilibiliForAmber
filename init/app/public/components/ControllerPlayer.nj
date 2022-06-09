@@ -18,3 +18,27 @@
         <button class="playlist btn btn-outline-info btn-lg" type="button" data-bs-toggle="offcanvas" data-bs-target=".playlist.offcanvas" aria-controls="offcanvasExample"><i class="bi-list-check"></i></button>
     </div>
 {% endmacro %}
+
+{% macro playMode(isOverLay=false) %}
+        {# 是否循环 #}
+        <div class="item input-group">
+            <input type="radio" class="btn-check" name="isLoop" id="$radioIsLoopFalse" autocomplete="off">
+            <label class="btn btn-outline-secondary btn-lg" for="$radioIsLoopFalse"><i class="bi-list-ol"></i></label>
+            <input type="radio" class="btn-check" name="isLoop" id="$radioIsLoop" autocomplete="off">
+            <label class="btn btn-outline-secondary btn-lg" for="$radioIsLoop"><i class="bi-arrow-clockwise"></i></label>
+        </div>
+        {# 单个 #}
+        <div class="item input-group">
+            <input type="radio" class="btn-check" name="isSingle" id="$radioIsSingleFalse" autocomplete="off">
+            <label class="btn btn-outline-secondary btn-lg" for="$radioIsSingleFalse">多</label>
+            <input type="radio" class="btn-check" name="isSingle" id="$radioIsSingle" autocomplete="off">
+            <label class="btn btn-outline-secondary btn-lg" for="$radioIsSingle">单</label>
+        </div>
+        {# 随机 #}
+        <div class="item input-group">
+            <input type="radio" class="btn-check" name="isRandom" id="$radioIsRandomFalse" checked autocomplete="off">
+            <label class="btn btn-outline-secondary btn-lg" for="$radioIsRandomFalse"><i class="bi-arrow-right"></i></label>
+            <input type="radio" class="btn-check" name="isRandom" id="$radioIsRandom" checked autocomplete="off">
+            <label class="btn btn-outline-secondary btn-lg" for="$radioIsRandom"><i class="bi-shuffle"></i></label>
+        </div>
+{% endmacro %}

@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-09 05:40:41
+ * @Last Modified time: 2022-06-09 06:39:53
  */
 'use strict';
 const url = require("url");
@@ -31,7 +31,7 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
       // 如果app中没有列表，初始化一个播放列表：
     // 优先使用app中的对象 TODO：针对单用户模式，将来需要修改
     if(!app.playManager){
-      app.playManager = ControllerPlaylistServer.init(app,wsWrapper.id);
+      app.playManager = ControllerPlaylistServer.init(app,"amber");
       // 添加回调函数
       async function cbTimer(nameTimer,event,timer){
         console.log(`[ControllerPlaylist.cbTimer][${nameTimer}(${event})].percent=>${timer.percent}%`);

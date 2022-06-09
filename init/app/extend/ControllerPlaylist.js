@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:49:41 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-09 06:01:20
+ * @Last Modified time: 2022-06-09 07:06:33
  */
 // 用于播放列表;
 const {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection}  = require("./playlist");
@@ -28,10 +28,12 @@ class ControllerPlaylist extends ArrPlaylist{
     dateLastPlayed=false;//Date
     // 播放计时器
     timePlay=1000*60*15;//默认15分钟
+    // get timePlay(){return (this.timerPlay && this.timerPlay.timeTotalMillsec) || __timePlay};
     timerPlay=false;
     cbTimerPlay=false;
     // 休息计时器
     timeResting=1000*60*60*1.5;//默认1.5小时
+    // get timeResting(){return (this.timerResting && this.timerResting.timeTotalMillsec) || __timeResting};
     timerResting=false;
     cbTimerResting=false;
     //与服务器同步频率
@@ -156,12 +158,18 @@ class ControllerPlaylist extends ArrPlaylist{
     // 添加一个新的时间控制器
     resetTimerPlay(strTimeTotal,timeInteralCycle=1000){
         const that=this;
+        if(isNaN(strTimeTotal)){
+            debugger;
+        }
         if(that.timerPlay){
-            // 记录最后一次的休息时长
+            // 记录最后一次的播放时长
             that.timePlay=that.timerPlay.timeTotalMillsec;
             that.timerPlay.kill();
         }
         that.timerPlay=new TimerDispatcher(strTimeTotal,timeInteralCycle);
+        // 记录播放时长
+        that.timePlay=that.timerPlay.timeTotalMillsec;
+
         const timer=that.timerPlay;
         function eTimer(e){
             Promise.resolve(that.cbTimerPlay && that.cbTimerPlay("PLAY",e.event,timer)).then(res=>{
@@ -190,6 +198,9 @@ class ControllerPlaylist extends ArrPlaylist{
             that.timerResting.kill();
         }
         that.timerResting=new TimerDispatcher(strTimeTotal,timeInteralCycle);
+        // 记录最后的休息时长
+        that.timeResting=that.timerResting.timeTotalMillsec;
+        
         const timer=that.timerResting;
         function eTimer(e){
             Promise.resolve(that.cbTimerResting && that.cbTimerResting("RESTING",e.event,timer)).then(res=>{

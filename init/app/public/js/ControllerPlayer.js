@@ -198,6 +198,8 @@ export class ControllerPlayerInfo extends ControllerPlayer{
     }
 }
 export class ControllerPlayerUI extends ControllerPlayerInfo{
+    get $bnRestNow(){return window.$bnRestNow;}
+    get $bnReadyToPlay(){return window.$bnReadyToPlay;}
     constructor(in$container){
         super(in$container);
         // 初始化UI
@@ -233,6 +235,7 @@ export class ControllerPlayerUI extends ControllerPlayerInfo{
     }
     // UI
     initUI(){
+        const that=this;
         const $manager=this.$container.querySelector(".manager");
         const $bnPlay=$manager.querySelector(".btn.play");
         const $bnPause=$manager.querySelector(".btn.pause");
@@ -271,10 +274,21 @@ export class ControllerPlayerUI extends ControllerPlayerInfo{
         if($isLoop)$isLoop[1].addEventListener("input" , eRadio);
         if($isSingle)$isSingle[1].addEventListener("input", eRadio);
         if($isRandom)$isRandom[1].addEventListener("input",eRadio);
+
         if($isExtraPlayEnabled)$isExtraPlayEnabled.addEventListener("change",(e)=>{
             document.ws && document.ws.command('setControllerExtraPlay',[e.target.checked]);
         })
-
+        // 计时器功能
+        const $bnRestNow=that.$bnRestNow;
+        const $bnReadyToPlay=that.$bnReadyToPlay;
+        if($bnRestNow)$bnRestNow.addEventListener("click",(e)=>{
+            let time=e.target.parentElement.querySelector("input").value;
+            that.__command("restNow",[1000*time]);
+        })
+        if($bnReadyToPlay)$bnReadyToPlay.addEventListener("click",(e)=>{
+            let time=e.target.parentElement.querySelector("input").value;
+            that.__command("readyToPlay",[1000*time]);
+        })
     }
     // 从UI触发的普通播放按钮
     eBnPlay(e){
@@ -295,6 +309,15 @@ export class ControllerPlayerUI extends ControllerPlayerInfo{
     // 从UI触发的现在休息按钮
     eBnRestNow(e){
         document.ws && document.ws.command('restNow',[])
+    }
+    // 同步计时器设置
+    syncTimerControl(objPlayControl){
+        const that=this;
+        const $inputTimeResting=that.$bnRestNow.parentElement.querySelector("input");
+        const $inputTimePlay=that.$bnReadyToPlay.parentElement.querySelector("input");
+
+        if($inputTimePlay)$inputTimePlay.value=objPlayControl.timePlay/1000;
+        if($inputTimeResting)$inputTimeResting.value=objPlayControl.timeResting/1000;
     }
     // 同步显示服务器播放模式
     syncPlayControl(objPlayControl){
@@ -345,6 +368,7 @@ export class ControllerPlayerUI extends ControllerPlayerInfo{
         }
         if($isExtraPlayEnabled)$switchIsExtraPlayEnable.checked=objPlayControl.isExtraPlayEnabled?true:false;
     }
+    // 同步分段播放设置
     syncSectionPlay(objPlayControl){
         const that=this;
         const {

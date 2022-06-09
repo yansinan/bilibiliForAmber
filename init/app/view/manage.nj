@@ -1,4 +1,4 @@
-{% from "components/ControllerPlayer.nj" import ControllerPlayer%}
+{% from "components/ControllerPlayer.nj" import ControllerPlayer,playMode%}
 {# 播放器及控件 #}
 {% from "components/Player.nj" import Player%}
 {# 播放列表分段 #}
@@ -42,27 +42,7 @@
             </h2>
             <div id="playModeContainer" class="accordion-collapse collapse" aria-labelledby="playModeHeader" data-bs-parent="#accordionController">
                 <div class="accordion-body">
-                    {# 是否循环 #}
-                    <div class="item input-group">
-                        <input type="radio" class="btn-check" name="isLoop" id="$radioIsLoopFalse" autocomplete="off">
-                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsLoopFalse"><i class="bi-list-ol"></i></label>
-                        <input type="radio" class="btn-check" name="isLoop" id="$radioIsLoop" autocomplete="off">
-                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsLoop"><i class="bi-arrow-clockwise"></i></label>
-                    </div>
-                    {# 单个 #}
-                    <div class="item input-group">
-                        <input type="radio" class="btn-check" name="isSingle" id="$radioIsSingleFalse" autocomplete="off">
-                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsSingleFalse">多</label>
-                        <input type="radio" class="btn-check" name="isSingle" id="$radioIsSingle" autocomplete="off">
-                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsSingle">单</label>
-                    </div>
-                    {# 随机 #}
-                    <div class="item input-group">
-                        <input type="radio" class="btn-check" name="isRandom" id="$radioIsRandomFalse" checked autocomplete="off">
-                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsRandomFalse"><i class="bi-arrow-right"></i></label>
-                        <input type="radio" class="btn-check" name="isRandom" id="$radioIsRandom" checked autocomplete="off">
-                        <label class="btn btn-outline-secondary btn-lg" for="$radioIsRandom"><i class="bi-shuffle"></i></label>
-                    </div>
+                    {{playMode()}}
                 </div>
             </div>
         </div>
