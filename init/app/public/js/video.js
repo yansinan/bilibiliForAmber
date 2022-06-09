@@ -1,6 +1,9 @@
 //<script type="module">
 import {ControllerPlayerExtraPlay} from './ControllerPlayer.js';
 import {WSPlayerClient,WSMediaCenter} from './WSPlayerClient.js';
+// // 初始化——页面加载了
+import {Sandglass} from '/public/js/Sandglass.js';
+
 const MY_ID="amber";
 // 用于与服务器通信：处理信息，发布命令
 // 主要功能：播放器播放控制和反馈
@@ -33,7 +36,15 @@ class WSVideoPlayer extends WSMediaCenter{
 
         return that.__controller
     };
-        // 播放计时器
+    // 沙漏控制类
+    __sandglass=false;
+    static get sandglass(){
+        if(!this.__sandglass){
+            this.__sandglass=new Sandglass(document.querySelector(".containerSandglass"))
+        }
+        return this.__sandglass;
+    }
+    // 播放计时器
     static set timerPlay(v){
         super.timerPlay=v;
         // 任意时刻获取信息，发现计时结束，并且不是休息中，要让选择
@@ -51,6 +62,8 @@ class WSVideoPlayer extends WSMediaCenter{
             // 沙漏隐藏
             this.bOffcanvasSandglass && this.bOffcanvasSandglass.hide();            
         }else{
+            if(this.sandglass)this.sandglass.start(v.timeTotalMillsec/1000,v.timePassed/1000)
+            else debugger;
             this.bOffcanvasSandglass && !this.bOffcanvasSandglass._isShown && this.bOffcanvasSandglass.show();
         }
     }
@@ -91,7 +104,6 @@ class WSVideoPlayer extends WSMediaCenter{
     }
 }
 
-// 初始化
 document.ws=WSVideoPlayer.initWebsocket(MY_ID);
 document.eBnPlayExtra=document.ws.controller.eBnPlayExtra;
 document.eBnRestNow=document.ws.controller.eBnRestNow;
