@@ -1,7 +1,8 @@
 {% from "components/ControllerPlayer.nj" import ControllerPlayer%}
 {# 播放器及控件 #}
 {% from "components/Player.nj" import Player%}
-
+{# 播放列表分段 #}
+{% from "components/Sections.nj" import ListSections,RangeSection%}
 {% extends "default.nj" %}
 
 
@@ -19,6 +20,20 @@
 <div id="$controllerPlayer" class="row player ">
     {{ Player(false) }}
     <div class="timerControl accordion" id="accordionController">
+        {# 分段列表 #}
+        <div class="sectionPlay accordion-item">
+            <h2 class="accordion-header" id="sectionPlayHeader">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sectionPlayContainer" aria-expanded="false" aria-controls="sectionPlayContainer">
+                    列表分段
+                    <span id="$idxSectionNow" class="badge btn-secondary">当前列表段</span>
+                </button>
+            </h2>
+            <div id="sectionPlayContainer" class="accordion-collapse collapse" aria-labelledby="sectionPlayHeader" data-bs-parent="#accordionController">
+                <div class="accordion-body">
+
+                </div>
+            </div>
+        </div>
         <div class="playMode accordion-item">
             <h2 class="accordion-header" id="playModeHeader">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#playModeContainer" aria-expanded="false" aria-controls="playModeContainer">
@@ -108,16 +123,5 @@
             </div>
         </div>
     </div>
-        <div class="timerControl">
-            <div class="timerSetting">
-
-            </div>
-            <div class="extraPlay">
-            </div>
-            <div class="playMode">
-
-
-            </div>
-        </div>
-    </div>
+</div>
 {% endblock %}

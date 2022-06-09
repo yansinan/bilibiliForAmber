@@ -90,7 +90,7 @@ class WSVideoPlayer extends WSMediaCenter{
         return event;
     }
 }
-nunjucks.configure('/public', { autoescape: true });
+
 // 初始化
 document.ws=WSVideoPlayer.initWebsocket(MY_ID);
 document.eBnPlayExtra=document.ws.controller.eBnPlayExtra;

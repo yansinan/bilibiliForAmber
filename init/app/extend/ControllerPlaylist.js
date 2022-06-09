@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:49:41 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-08 00:45:27
+ * @Last Modified time: 2022-06-09 06:01:20
  */
 // 用于播放列表;
 const {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection}  = require("./playlist");
@@ -73,19 +73,27 @@ class ControllerPlaylist extends ArrPlaylist{
     }
     swap(){}
     
-    prev(){}
-    // next(){
-    //     // 判断是否符合更换的条件
-
-    //     // 查找playlist
-    //     let videoNext=this.playlist.next
-    //     if(videoNext){
-    //         // 加载下一个src&load
-    //         this.load(videoNext)
-    //         // play            
-    //     }else debugger;
-    //     return videoNext;
-    // }
+    skip(direction=1){
+        // 判断是否符合更换的条件
+        // 如果要播放新的视频：先判断是否
+        if(this.isExtraEnded)return false;
+        if(this.isTimeUp){
+            // 已经超时，不更新？
+            return false;
+        }
+        let videoTarget=false;
+        // 查找playlist
+        videoTarget=direction==1?this.next:this.prev;
+        if(videoTarget){
+            // 加载下一个src&load
+            this.now=videoTarget;
+            return this.now;
+            // play            
+        }else return false;
+        return false;
+    }
+    // prev(){return this.skip(-1)};
+    // next(){return this.skip(1)};
     
     //播放控制
     // return ObjVideo
@@ -270,8 +278,8 @@ class ControllerPlaylist extends ArrPlaylist{
 
     get isExtraLoop(){}
     transDataToObj(src,tar){
-        tar.timePlay=src.timePlay;
-        tar.timeResting=src.timeResting;
+        if(src && src.timePlay)tar.timePlay=src.timePlay;
+        if(src && src.timeResting)tar.timeResting=src.timeResting;
         tar.timeInteralCycle=src.timerInternalSync;
         tar.isExtraPlayEnabled=src.isExtraPlayEnabled;
         return tar;
@@ -289,6 +297,7 @@ class ControllerPlaylist extends ArrPlaylist{
     }
     set obj(src){
         super.obj=src;
+        this.transDataToObj(src,this);
     }
     // // 播放器事件
     // eVideo(e){        

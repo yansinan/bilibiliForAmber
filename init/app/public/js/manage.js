@@ -34,6 +34,8 @@ class WSVideoPlayTimeManager extends WSMediaCenter{
         const that=this;
         // 同步显示播放状态
         this.controller.syncPlayControl(this.__playlist);
+        // 同步分段信息
+        this.controller.syncSectionPlay(this.__playlist);
     }
     // 按钮功能
     static initUI(){

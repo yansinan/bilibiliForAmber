@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 05:53:48 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-08 09:28:00
+ * @Last Modified time: 2022-06-09 05:06:33
  */
 'use strict';
 const url = require("url");
@@ -89,8 +89,86 @@ class ObjVideo extends ObjMedia{
 
 }
 
+// 支持prev,next的数组
+class ArrShiftable extends Array{
+	__idxNow=0;
+    getIdxShift(direction=1){
+        direction=direction == 1 ? 1 : -1;
+        let idxShift= (this.idxNow+ (this.length+direction) ) % this.length;      
+        return idxShift;
+    }
+    get prev(){return this.idxPrev && this[this.idxPrev] ? this[this.idxPrev] : false};
+    get idxPrev(){return this.getIdxShift(-1)}
+	get next(){return this.idxNext && this[this.idxNext] ? this[this.idxNext] : false};
+    get idxNext(){return this.getIdxShift(1)}
+    // 当前视频以及信息{idx,video}
+	get idxNow(){
+        return this.__idxNow==-1 ? 0 : this.__idxNow;
+    }
+    set idxNow(idx){
+        let video=this[idx]
+        if(video)this.now=this[idx];
+    }
+	get now(){
+        return this[this.idxNow];
+    }
+    set now(v){
+        let videoFound=false;
+        // 清除正在播放记录？
+        let idxFound=this.findIndex((k)=>(v==k));
+        if(idxFound!=-1){
+            videoFound=this[idxFound]
+        }
+        if(videoFound){
+            this.__idxNow=idxFound;
+        }else debugger //不在播放列表，应该添加到播放列表？
+    }
+}
+// 可分段的数组
+// set lengthSection
+// set idxSectionNow
+class ArrIterable extends ArrShiftable{
+    __idxSectionNow=0;//取值 0-(cntSections-1)
+    __lengthSection=0;//取值 1-length
+    get lengthSection(){
+        return this.__lengthSection==0?this.length:Math.min(this.length,Math.max(1,this.__lengthSection));
+    }
+    set lengthSection(v){
+        if(isNaN(v)){
+            debugger;
+            return;
+        }
+        this.__lengthSection=Math.max(v,1);
+        this.__lengthSection=Math.min(this.__lengthSection,this.length);
+    }
+    // 分段总数
+    get cntSections(){//取值0-this.length
+        return Math.max(0,Math.ceil(this.length/this.lengthSection));
+    }
+    get idxSectionNow(){
+        let idxSectionNow= Math.max(0,Math.floor(this.idxNow / this.lengthSection))
+        return Math.max(0,Math.min(idxSectionNow,this.cntSections));
+        // return Math.max(0,Math.min(this.__idxSectionNow,this.cntSections));
+    }
+    set idxSectionNow(v){
+        if(isNaN(v)){
+            debugger;
+            return;
+        }
+        this.__idxSectionNow=Math.max(v,0);
+        this.__idxSectionNow=Math.min(this.__idxSectionNow,this.cntSections-1);
+        // 计算分段对idxNow的影响:如果分段变化后，当前元素不在分段内，就重新计算新的相对位置；
+        this.idxNow=this.getIdxShift(0);
+    }
+    // 移动一个序号
+    getIdxShift(direction=1){
+        direction=direction == 1 ? 1 : -1;
+        let idxShift = this.__idxSectionNow*this.lengthSection + (this.idxNow+ (this.lengthSection+direction) ) % this.lengthSection;   
+        return idxShift;
+    }
+}
 
-class ArrPlaylist extends Array{
+class ArrPlaylist extends ArrIterable{
     static init(id,inDataObject=[]){
         const arr=new this();
         arr.id=id;
@@ -98,7 +176,6 @@ class ArrPlaylist extends Array{
     }
     id=false;
     name="";
-	__idxNow=0;
     __isSingle=false;
     __isRandom=false;
     __isLoop=false;
@@ -115,7 +192,8 @@ class ArrPlaylist extends Array{
         if(this.isRandom){
             idxShift=this.idxRandom;
         }else if(!this.isSingle){ // 循环或顺序播放：下一个
-            idxShift = (this.idxNow+ (this.length+direction) ) % this.length;
+            // idxShift = (this.idxNow+ (this.length+direction) ) % this.length;
+            idxShift= super.getIdxShift(direction);
         }
         // 只有一个且循环 || (循环&&isSingle)
         if(this.idxNow==idxShift){
@@ -127,25 +205,23 @@ class ArrPlaylist extends Array{
     // 保存，读取
     save(){}
     load(){}
-	get prev(){return this.idxPrev && this[this.idxPrev] ? this[this.idxPrev] : false};
-    get idxPrev(){return this.getIdxShift(-1)}
-	get next(){return this.idxNext && this[this.idxNext] ? this[this.idxNext] : false};
-    get idxNext(){return this.getIdxShift(1)}
-    // 当前视频以及信息{idx,video}
-	get idxNow(){
-        // let idx=this.findIndex((v,idx,arr)=>{
-        //     return v.isNow;
-        // })
-        // return idx!=-1 ? idx : 0;
-        return this.__idxNow==-1 ? 0 : this.__idxNow;
-    }
-    set idxNow(idx){
-        let video=this[idx]
-        if(video)this.now=this[idx];
-    }
-	get now(){
-        return this[this.idxNow];
-    }
+	// get prev(){return this.idxPrev && this[this.idxPrev] ? this[this.idxPrev] : false};
+    // get idxPrev(){return this.getIdxShift(-1)}
+	// get next(){return this.idxNext && this[this.idxNext] ? this[this.idxNext] : false};
+    // get idxNext(){return this.getIdxShift(1)}
+    // // 当前视频以及信息{idx,video}
+	// get idxNow(){
+    //     // let idx=this.findIndex((v,idx,arr)=>{
+    //     //     return v.isNow;
+    //     // })
+    //     // return idx!=-1 ? idx : 0;
+    //     return this.__idxNow==-1 ? 0 : this.__idxNow;
+    // }
+    // set idxNow(idx){
+    //     let video=this[idx]
+    //     if(video)this.now=this[idx];
+    // }
+	get now(){ return super.now; }
     // 强制选择某一个
     set now(video){
         let videoFound=false;
@@ -230,13 +306,17 @@ class ArrPlaylist extends Array{
             id:data.id,
             name:data.name,
             idxNow:data.idxNow,
-            
+            length:this.length,
             // 播放状态相关
             // now:data.now,
             isSingle:data.isSingle,
             isLoop:data.isLoop,
             isRandom:data.isRandom,
         }
+        // 分段模式
+        obj.lengthSection=this.lengthSection;
+        obj.idxSectionNow=this.idxSectionNow;
+        obj.cntSections=this.cntSections;
         return obj      
     }
     set obj(v){
@@ -254,6 +334,9 @@ class ArrPlaylist extends Array{
         this.list=data.list;
         if(this[this.__idxNow])this.__idxNow=data.idxNow;
         else debugger;
+        // 分段模式
+        if(data.lengthSection)this.lengthSection=data.lengthSection;
+        if(data.idxSectionNow)this.idxSectionNow=data.idxSectionNow;
     }
     set list(inList){
         inList=inList || [];
@@ -262,4 +345,4 @@ class ArrPlaylist extends Array{
 }
 
 
-module.exports = {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection};
+module.exports = {ArrShiftable,ArrPlaylist,ArrIterable,ObjVideo,ObjMedia,ObjCollection};

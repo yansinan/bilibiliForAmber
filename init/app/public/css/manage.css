@@ -23,7 +23,9 @@
     flex: 1 1 30%;
     justify-content: center;
 }
-
+.player .timerControl .sectionPlay .accordion-body .listSections .input-group label{
+    flex: 0 1 3rem;
+}
 .accordion-header button .badge{
     margin-right: 1rem;
     margin-left: auto;

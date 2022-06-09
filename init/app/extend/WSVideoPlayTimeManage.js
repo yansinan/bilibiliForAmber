@@ -2,7 +2,7 @@
  * @Author: dr 
  * @Date: 2022-05-30 06:16:35 
  * @Last Modified by: dr
- * @Last Modified time: 2022-06-08 09:18:45
+ * @Last Modified time: 2022-06-09 05:40:41
  */
 'use strict';
 const url = require("url");
@@ -213,7 +213,35 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     if(!resVideo)return;
     else return this.helperReturnEvent({objVideo:resVideo,objPlayList:manager.obj,event:"REQUEST_PAUSE"},"UPDATE_STATUS","*")
   }
-  // 改变超时播放许可
+  //移动
+  async requestSkip(direction=1){
+    const {wsWrapper,app,ws,manager}=this.helperConst(this);
+    let resVideo=manager.skip(direction);
+    console.log(`[requestSkip]请求播放resVideo=>`,resVideo)
+    if(!resVideo)return{};
+    else return this.helperReturnEvent({objVideo:resVideo,objPlayList:manager.obj,event:"REQUEST_PAUSE"},"UPDATE_STATUS","*")
+
+  }
+  async requestNext(){return this.requestSkip(1)};
+  async requestPrev(){return this.requestSkip(-1)};
+
+  // 改变分段播放，每段长度:only manager
+  async setLengthSection(lengthSection){
+    const {wsWrapper,app,ws,manager}=this.helperConst(this);
+    manager.lengthSection=lengthSection;
+    let objPlaylist=Object.assign({},manager.obj);
+    delete objPlaylist.list;
+    return this.helperReturnEvent({objPlaylist,event:"setLengthSection"},"UPDATE_STATUS","*")
+  }
+  // 改变分段播放，当前分段:only manager
+  async setIdxSectionNow(inIdxSectionNow){
+    const {wsWrapper,app,ws,manager}=this.helperConst(this);
+    manager.idxSectionNow=inIdxSectionNow;
+    let objPlaylist=Object.assign({},manager.obj);
+    // delete objPlaylist.list;
+    return this.helperReturnEvent({objVideo:manager.now,objPlaylist,event:"setIdxSectionNow"},"UPDATE_STATUS","*")
+  }
+  // 改变超时播放许可:only manager
   async setControllerExtraPlay(inBool){
     const {wsWrapper,app,ws,manager}=this.helperConst(this);
     manager.isExtraPlayEnabled=inBool;
@@ -221,7 +249,7 @@ class WSVideoPlayTimeManage extends WSWebsiteClient{
     delete objPlaylist.list;
     return this.helperReturnEvent({objPlaylist,event:"setControllerExtraPlay"},"UPDATE_STATUS","*")
   }
-  // 改变超时播放许可
+  // 改变播放列表模式：循环、单个、顺序
   async requestControllerPlayMode(inData){
     const {wsWrapper,app,ws,manager}=this.helperConst(this);
     for(let k in inData){

@@ -1,3 +1,6 @@
+// 设置nunjucks
+nunjucks.configure('/public', { autoescape: true });
+
 // 点击专辑封面展开
 let $listCollection=document.querySelectorAll(".collection.collapsable");
 $listCollection.forEach(v=>{

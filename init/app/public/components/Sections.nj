@@ -1,0 +1,29 @@
+
+{% macro ListSections(objPlayControl) %}
+    {# 选择列表段 #}
+    
+    <label class="col-auto col-form-label">切换分段</label>
+    <div class="col input-group" role="group" aria-label="Second group">
+        {% for i in range(0, objPlayControl.cntSections) -%}
+            <input type="radio" class="btn-check" name="idxSectionNow" autocomplete="off" {{' checked' if objPlayControl.idxSectionNow==i else ''}} value="{{i}}" id="radioIdxSectionNow{{i}}">
+            <label class="btn btn-outline-primary" for="radioIdxSectionNow{{i}}">{{loop.index}}</label>
+        {%- endfor %}
+    </div>
+{% endmacro %}
+
+{% macro RangeSection(objPlayControl) %}
+    {# 每段长度 #}
+    <label class="col-auto form-label">每分段{{objPlayControl.lengthSection}}个</label>
+    <input type="range" class="rangeLengthSection col form-range" min="1" max="{{objPlayControl.length}}" value="{{objPlayControl.lengthSection}}" step="1" id="customRange3">
+
+{% endmacro %}
+{# 每段长度 #}
+<div class="lengthSection row">
+    {{RangeSection(objPlayControl)}}
+</div>
+{# 选择列表段 #}
+<div class="listSections row">
+    {{ListSections(objPlayControl)}}
+</div>
+
+    

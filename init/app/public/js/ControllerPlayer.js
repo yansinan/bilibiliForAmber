@@ -211,13 +211,25 @@ export class ControllerPlayerUI extends ControllerPlayerInfo{
 
         const $isExtraPlay=$manager.getElementById("$statusExtraPlayStatus");
         const $isExtraPlayEnabled=$manager.getElementById("$switchIsExtraPlayEnable");
+
+        const $sectionPlay =$manager.querySelector(".sectionPlay.accordion-item");
+        const $sectionNow  =$manager.querySelector(".sectionPlay.accordion-item .accordion-header button .badge");
+        const $sectionPlayBody=$manager.querySelector(".sectionPlay.accordion-item .accordion-body");
+
+
         return{
             $isLoop:$isLoop.length>0?$isLoop :false,
             $isSingle:$isSingle.length>0?$isSingle :false,
             $isRandom:$isRandom.length>0?$isRandom :false,
             $isExtraPlay        ,
             $isExtraPlayEnabled ,
+            $sectionPlay ,
+            $sectionNow  ,
+            $sectionPlayBody,
         }
+    }
+    __command(strCommand,params){
+        document.ws && document.ws.command(strCommand,params)
     }
     // UI
     initUI(){
@@ -234,6 +246,8 @@ export class ControllerPlayerUI extends ControllerPlayerInfo{
         $bnPrev && $bnPrev.addEventListener("click",this.eBnPrev);
 
         $bnStop && $bnStop.addEventListener("click",this.eBnRestNow);
+
+        // 播放模式&超时播放
         const {
             $isLoop             ,
             $isSingle            ,
@@ -272,11 +286,11 @@ export class ControllerPlayerUI extends ControllerPlayerInfo{
     }
     // 从UI触发的下一个按钮
     eBnNext(e){
-        document.ws && document.ws.command('requestPlayNext',[]);
+        document.ws && document.ws.command('requestNext',[]);
     }
     // 从UI触发的下一个按钮
     eBnPrev(e){
-        document.ws && document.ws.command('requestPlayPrev',[]);
+        document.ws && document.ws.command('requestPrev',[]);
     }
     // 从UI触发的现在休息按钮
     eBnRestNow(e){
@@ -330,6 +344,54 @@ export class ControllerPlayerUI extends ControllerPlayerInfo{
             }
         }
         if($isExtraPlayEnabled)$switchIsExtraPlayEnable.checked=objPlayControl.isExtraPlayEnabled?true:false;
+    }
+    syncSectionPlay(objPlayControl){
+        const that=this;
+        const {
+            $sectionPlay ,
+            $sectionNow  ,
+            $sectionPlayBody  ,
+        }=this.__getDomPlayControl();
+        // 渲染列表;
+        if($sectionPlayBody){
+            // nunjucks渲染播放列表dom
+            var strDomPlaylist = nunjucks.render('/components/Sections.nj', { objPlayControl });
+            let domNew=document.createRange().createContextualFragment(strDomPlaylist);
+            // 添加到document
+            $sectionPlayBody.replaceChildren(domNew);
+            // 修改分段数量的监听
+            const $rangeLengthSection=$sectionPlayBody.querySelector(".lengthSection .rangeLengthSection")
+            if($rangeLengthSection){
+                $rangeLengthSection.addEventListener("input",(e)=>{
+                    const $text=$rangeLengthSection.parentElement.querySelector("label");
+                    $text.innerText=`每分段${e.target.value}个`;
+                    
+                    that.__command('setLengthSection',[e.target.value])
+                })
+            }
+            // 选择分段添加监听
+            const $listSections=$sectionPlayBody.querySelector(".sectionPlay.accordion-item .listSections");
+            if($listSections){
+                const $listSectionRadios=$listSections.querySelectorAll("[name=idxSectionNow]");
+                $listSectionRadios.forEach($radio=>{
+                    $radio.addEventListener("input",(e)=>{
+                        if(e.target.checked){
+                            that.__command('setIdxSectionNow',[e.target.value])
+                        }
+                    })
+                })
+            }
+        }
+
+        // 显示当前片段情况;
+        if($sectionNow){
+            $sectionNow.innerText=`当前：${objPlayControl.idxSectionNow+1}/${objPlayControl.cntSections}，每段(${objPlayControl.lengthSection})个`;
+            if(objPlayControl.cntSections>1){
+                $sectionNow.classList.replace("btn-secondary","btn-success");
+            }else{
+                $sectionNow.classList.replace("btn-success","btn-secondary");
+            }
+        }
     }
 }
 export class ControllerPlayerExtraPlay extends ControllerPlayerUI{
