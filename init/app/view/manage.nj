@@ -58,8 +58,7 @@
                     {# 播放时长设定 #}
                     <div class="readyToPlay input-group input-group-lg mb-3">
                         <span class="input-group-text">允许播放</span>
-                        <input type="text" class="form-control" value="{{10}}" placeholder="输入计时器时间" aria-label="Recipient's username" aria-describedby="basic-addon2">
-                        <span class="input-group-text">秒</span>
+                        <input type="time" class="timepicker" value="00:00:00"/>
                         <button id="$bnReadyToPlay" class="btn btn-outline-primary btn-lg" type="button" aria-controls="offcanvasExample">
                             开始
                         </button>
@@ -67,18 +66,19 @@
                     {# 休息时长设定 #}
                     <div class="restNow input-group input-group-lg mb-3">
                         <span class="input-group-text">设置休息</span>
-                        <input type="text" class="form-control" value="{{30}}" placeholder="输入计时器时间" aria-label="Recipient's username" aria-describedby="basic-addon2">
-                        <span class="input-group-text">秒</span>
+                        <input type="time" class="timepicker" value="00:00:00"/>
                         <button id="$bnRestNow" class="btn btn-outline-danger btn-lg" type="button" aria-controls="offcanvasExample">
                             重置
                         </button>
                     </div>
                     {# 同步周期设定 #}
+                    {#-
                     <div class="restNow input-group input-group-lg mb-3" disabled>
                         <input type="text" class="form-control" value="{{1000}}" placeholder="输入计时器时间" aria-label="Recipient's username" aria-describedby="basic-addon2">
                         <span class="input-group-text">秒</span>
                         <span class="input-group-text">同步周期</span>
                     </div>
+                    -#}
                 </div>
             </div>
         </div>

@@ -1,7 +1,7 @@
 // 用于播放列表;
 // import {ArrPlaylist,ObjVideo,ObjMedia,ObjCollection} from './playlist.js';
 
-import { getDuration } from "./Timer.js";
+import { getObjDuration,getDuration,toMilliseconds } from "./Timer.js";
 
 export class ControllerPlayer extends EventTarget{
 
@@ -283,11 +283,13 @@ export class ControllerPlayerUI extends ControllerPlayerInfo{
         const $bnReadyToPlay=that.$bnReadyToPlay;
         if($bnRestNow)$bnRestNow.addEventListener("click",(e)=>{
             let time=e.target.parentElement.querySelector("input").value;
-            that.__command("restNow",[1000*time]);
+            let timeMilliseconds=toMilliseconds(time);
+            that.__command("restNow",[timeMilliseconds]);
         })
         if($bnReadyToPlay)$bnReadyToPlay.addEventListener("click",(e)=>{
             let time=e.target.parentElement.querySelector("input").value;
-            that.__command("readyToPlay",[1000*time]);
+            let timeMilliseconds=toMilliseconds(time);
+            that.__command("readyToPlay",[timeMilliseconds]);
         })
     }
     // 从UI触发的普通播放按钮
@@ -316,8 +318,8 @@ export class ControllerPlayerUI extends ControllerPlayerInfo{
         const $inputTimeResting=that.$bnRestNow.parentElement.querySelector("input");
         const $inputTimePlay=that.$bnReadyToPlay.parentElement.querySelector("input");
 
-        if($inputTimePlay)$inputTimePlay.value=objPlayControl.timePlay/1000;
-        if($inputTimeResting)$inputTimeResting.value=objPlayControl.timeResting/1000;
+        if($inputTimePlay)$inputTimePlay.value=getObjDuration(objPlayControl.timePlay).time;
+        if($inputTimeResting)$inputTimeResting.value=getObjDuration(objPlayControl.timeResting).time;
     }
     // 同步显示服务器播放模式
     syncPlayControl(objPlayControl){

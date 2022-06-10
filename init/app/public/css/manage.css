@@ -26,6 +26,12 @@
 .player .timerControl .sectionPlay .accordion-body .listSections .input-group label{
     flex: 0 1 3rem;
 }
+.player .timerControl .timerSetting .accordion-body input.timepicker{
+    border-radius: .3rem;
+    font-size: 2rem;
+    text-align: center;
+    flex: 1 1 15rem;
+}
 .accordion-header button .badge{
     margin-right: 1rem;
     margin-left: auto;

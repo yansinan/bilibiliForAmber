@@ -40,7 +40,7 @@ body{
 }
 /* resting沙漏 */
 .offcanvasSandglass{
-    height:40vh;
+    height:100vh;
     background-color: gainsboro;
 }
 /* 播放器 */
