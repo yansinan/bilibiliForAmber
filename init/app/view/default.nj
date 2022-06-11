@@ -13,6 +13,11 @@
         {# <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script> #}
         <link rel="stylesheet" type="text/css" href="/public/css/main.css">
         {# 公共函数 #}
+        <script src="https://unpkg.com/vconsole@latest/dist/vconsole.min.js"></script>
+        <script>
+        // VConsole 会自动挂载到 `window.VConsole`
+        var vConsole = new window.VConsole();
+        </script>
         <script type="module" src='/public/js/components.js'></script>
 
         {# flvplayer #}

@@ -54,7 +54,7 @@ export function toMilliseconds(inStrTime){
     // 计算是否可转数字
     if(list.length==1){ //可能的情况"12","xxx",""
       // 如果可转数字，认为是字符串数字;测试是否可转，""认为不是数字
-      res=isStrToNum(list[0]);
+      res=strToNum(list[0]);
     }else{
       let listNumbers=list.filter(v=>{
         const t=strToNum(v);

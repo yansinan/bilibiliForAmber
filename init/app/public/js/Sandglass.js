@@ -1,6 +1,7 @@
 
 // require: TweenMax,TimelineMax,physics2D
-import "//cdnjs.cloudflare.com/ajax/libs/gsap/1.17.0/TweenMax.min.js";
+// import "//cdnjs.cloudflare.com/ajax/libs/gsap/1.17.0/TweenMax.min.js";
+import "/public/assets/TweenMax.min.js";
 import "/public/assets/Physics2DPlugin.min.js";
 const svg=`        
     <svg version="1.1" xmlns="https://www.w3.org/2000/svg" xmlns:xlink="https://www.w3.org/1999/xlink" xmlns:a="https://ns.adobe.com/AdobeSVGViewerExtensions/3.0/" x="0px" y="0px" width="600px" height="600px" viewBox="0 0 600 600" enable-background="new 0 0 600 600" xml:space="preserve">
