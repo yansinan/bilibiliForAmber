@@ -97,9 +97,18 @@
 
 {% macro Player(isOverLay=false) %}
 <div class="video">
-    <video id="videoElement" class="centeredVideo" controls autobuffer playsinline="true" preload="auto">
-        {# <source src="" type='video/mp4'> #}
-        Your browser is too old which doesn't support HTML5 video.
+    <video id="videoElement" 
+    class="centeredVideo video-js vjs-fluid vjs-big-play-centered vjs-control-bar" 
+    poster="" 
+    autobuffer playsinline="true" preload="auto">
+        <source></source>
+        <p class="vjs-no-js">
+            To view this video please enable JavaScript, and consider upgrading to a
+            web browser that
+            <a href="https://videojs.com/html5-video-support/" target="_blank">
+            supports HTML5 video
+            </a>
+        </p>
     </video>
     {# 视频信息 #}
     <div class="videoInfo">

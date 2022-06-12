@@ -46,7 +46,6 @@ body{
 /* 播放器 */
 .player{
     position: relative;
-
 }
 .player .video{
     width:100%;
@@ -65,6 +64,7 @@ body{
     max-width: calc(100% - var(--bs-gutter-x));
     transition-property: opacity;
     transition-duration: 1s;
+    /* display:none; */
 }
 .player.loadeddata .videoInfo{
     opacity: 1;
@@ -90,12 +90,62 @@ body{
     color: white;
     height: 3rem;
 }
+/* videojs */
+/* 暂停时显示播放按钮 */
+.vjs-paused .vjs-big-play-button,
+.vjs-paused.vjs-has-started .vjs-big-play-button {
+    display: block;
+}
+/* 播放按钮变圆形 */
+.video-js .vjs-big-play-button{
+    font-size: 2.5em;
+    line-height: 2.3em;
+    height: 2.5em;
+    width: 2.5em;
+    -webkit-border-radius: 2.5em;
+    -moz-border-radius: 2.5em;
+    border-radius: 2.5em;
+    background-color: #73859f;
+    background-color: rgba(115,133,159,.5);
+    border-width: 0.15em;
+    margin-top: -1.25em;
+    margin-left: -1.75em;
+}
+/* 中间的播放箭头 */
+.vjs-big-play-button .vjs-icon-placeholder {
+    font-size: 1.63em;
+}
+/* 加载圆圈 */
+.vjs-loading-spinner {
+    font-size: 2.5em;
+    width: 2em;
+    height: 2em;
+    border-radius: 1em;
+    margin-top: -1em;
+    margin-left: -1.5em;
+}
+/* 点击屏幕播放/暂停 */
+.video-js.vjs-playing .vjs-tech {
+    pointer-events: auto;
+}
+/* chrome浏览器下点击按钮会出现一个蓝色的边框，清除方法 */
+.video-js button {
+    outline: none
+}
 /* 控制按钮容器 */
 .player .manager{
-    display: flex;
+    display:flex;
+    /* display: none; */
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
+    transition-property: max-height;
+    transition-duration: 2s;
+    overflow: hidden;
+    max-height:0rem;
+}
+.player.userActived .manager{
+    max-height: 100rem;
 }
 .player .manager .placyback.progress{
     flex:1 1 100%;
