@@ -3,6 +3,8 @@
 {% from "components/Player.nj" import Player%}
 {# 播放列表分段 #}
 {% from "components/Sections.nj" import ListSections,RangeSection%}
+{# 时间选择器 #}
+{% from "components/TimerPicker.nj" import TimerPicker%}
 {% extends "default.nj" %}
 
 
@@ -69,6 +71,22 @@
                         <input type="time" class="timepicker" value="00:00:00"/>
                         <button id="$bnRestNow" class="btn btn-outline-danger btn-lg" type="button" aria-controls="offcanvasExample">
                             重置
+                        </button>
+                    </div>
+                    {# 休息时长设定 #}
+                    <div class="restNow input-group input-group-lg mb-3">
+                        <span class="input-group-text">设置休息</span>
+                        {{TimerPicker()}}
+                        <button class="btn btn-outline-danger btn-lg" type="button" aria-controls="offcanvasExample">
+                            重置
+                        </button>
+                    </div>
+                    {# 播放时长设定 #}
+                    <div class="readyToPlay input-group input-group-lg mb-3">
+                        <span class="input-group-text">允许播放</span>
+                        {{TimerPicker()}}
+                        <button class="btn btn-outline-primary btn-lg" type="button" aria-controls="offcanvasExample">
+                            开始
                         </button>
                     </div>
                     {# 同步周期设定 #}

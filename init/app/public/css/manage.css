@@ -32,7 +32,110 @@
     text-align: center;
     flex: 1 1 15rem;
 }
+/* 时间选择器 */
+.player .timerControl .timerSetting .accordion-body timepicker{
+    display:flex;
+    justify-content: center;
+    flex-wrap: nowrap;
+    --font-size:1.5rem;
+    --line-height-number:1.2;
+    --height-number:calc(var(--line-height-number) * var(--font-size));
+    font-size: var(--font-size);
+    height:calc( var(--font-size) * 3);
+
+    flex:auto;
+}
+.player .timerControl .timerSetting .accordion-body timepicker picker{
+    display: flex;
+    justify-content: center;
+    flex: 0 1 30%;
+}
+.player .timerControl .timerSetting .accordion-body timepicker picker.seconds{
+    flex: 0 1 calc(30% - var(--font-size));
+}
+.player .timerControl .timerSetting .accordion-body timepicker picker.hours::after,
+.player .timerControl .timerSetting .accordion-body timepicker picker.minutes::after,
+.player .timerControl .timerSetting .accordion-body timepicker picker.seconds::after{
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex: 0 1 auto;
+}
+.player .timerControl .timerSetting .accordion-body timepicker picker.hours::after{content:"小时";}
+.player .timerControl .timerSetting .accordion-body timepicker picker.minutes::after{content:"分钟";}
+.player .timerControl .timerSetting .accordion-body timepicker picker.seconds::after{content:"秒";}
+
+.player .timerControl .timerSetting .accordion-body timepicker ul{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: 2px;
+    /* border:1px solid saddlebrown; */
+
+    flex: 0 1 var(--height-number);
+    height: 100%;
+    padding: 0px;
+    -webkit-mask: linear-gradient(0deg, transparent 0%,#fff 50% ,transparent 100%);
+}
+.player .timerControl .timerSetting .accordion-body timepicker ul::before,
+.player .timerControl .timerSetting .accordion-body timepicker ul::after{
+    content:"";
+    min-height: var(--height-number);
+}
+/* 隐藏滚动条 */
+.player .timerControl .timerSetting .accordion-body timepicker ul::-webkit-scrollbar { 
+    display: none;
+}
+.player .timerControl .timerSetting .accordion-body timepicker li{
+    scroll-snap-align:center;
+    padding: 0px;
+    line-height: var(--line-height-number); /* 1.2倍行距 */
+    flex-basis: var(--height-number); /* 1.2倍行距 */
+}
+
 .accordion-header button .badge{
     margin-right: 1rem;
     margin-left: auto;
 }
+
+/* 滚动条整体样式 */    /*高宽分别对应横竖滚动条的尺寸*/
+
+/* -webkit-scrollbar { 
+    width: 10px;     
+    height: 10px;
+}
+*/
+/* 滚动条里面小方块 */
+/*
+-webkit-scrollbar-thumb { 
+    border-radius: 10px;
+    -webkit-box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+    background: #eeeeee;
+}
+*/
+/* 滚动条里面轨道 */
+/*
+-webkit-scrollbar-track { 
+    -webkit-box-shadow: inset 0 0 5px rgba(0,0,0,0);
+    border-radius: 10px;
+}
+*/
+/* 需要滚动的地方加上这个class */
+/* .auto-scroll { overflow: overlay; ... }  */
+
+/* 组件内滚动条不显示 */
+/*  
+.auto-scroll ::-webkit-scrollbar { 
+    display: none;
+}
+*/
+/* 悬停时滚动条才显示 */ 
+/*
+.auto-scroll:hover ::-webkit-scrollbar { 
+    display: block; 
+} 
+*/

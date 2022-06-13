@@ -580,6 +580,22 @@ export class ControllerPlayerUI extends ControllerPlayerInfo{
 
         if($inputTimePlay)$inputTimePlay.value=getObjDuration(objPlayControl.timePlay).time;
         if($inputTimeResting)$inputTimeResting.value=getObjDuration(objPlayControl.timeResting).time;
+
+        function updateTimerPicker(strClassGroup,objDuration){
+            // 新的timerPicker
+            const $ulHours = that.$container.querySelector(`.timerSetting ${strClassGroup} timePicker picker.hours ul`);
+            const $ulMinutes=that.$container.querySelector(`.timerSetting ${strClassGroup} timePicker picker.minutes ul`);
+            const $ulSeconds=that.$container.querySelector(`.timerSetting ${strClassGroup} timePicker picker.seconds ul`);
+            function scroll($tar,value){
+                let offset=$tar.querySelector(`[idx='${value}']`).offsetTop-20;
+                $tar.scrollTo({top:offset,type:"smooth"});
+            }
+            scroll($ulSeconds,objDuration.secondsRound);
+            scroll($ulMinutes,objDuration.minutesRound);
+            scroll($ulHours,objDuration.hoursRound);
+        }
+        updateTimerPicker(".restNow",getObjDuration(objPlayControl.timePlay));
+        updateTimerPicker(".readyToPlay",getObjDuration(objPlayControl.timeResting));
     }
     // 同步显示服务器播放模式
     syncPlayControl(objPlayControl){
