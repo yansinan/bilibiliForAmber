@@ -182,12 +182,29 @@ export class WSMediaCenter extends WSPlayerClient{
             // 移动到当前
             const $playlistUL=window.$playlist.querySelector(".list");
             const $itemNow=$playlistUL.querySelector(`[data-idx="${super.playlist.idxNow}"]`);
-            const distanceTop=$itemNow.offsetTop-20;
-            $playlistUL && $playlistUL.scrollTo({top: distanceTop, behavior: 'smooth'});
+            const offset=$itemNow.offsetTop-20;
+            $playlistUL && $playlistUL.scrollTo({top: offset, behavior: 'smooth'});
             // 稍后自动关闭
             setTimeout(()=>{
                 bOffcanvasPlaylist.hide();
             },1500)
+
+            // 滚动专辑到当前
+            let bvidOfVideoNow=(super.playlist.list[super.playlist.idxNow]);
+            bvidOfVideoNow=bvidOfVideoNow.src.split("/api/video/")[1];//"/api/video/BV18Z4y1W7hX?p=96&qn=16"
+            bvidOfVideoNow=bvidOfVideoNow.split("?")[0];
+            const $collection=document.querySelectorAll(`.collection[data-id="${bvidOfVideoNow}"]`);
+            $collection && $collection.forEach(v=>{
+                const $list=v.querySelector(".list");
+                if($list){
+                    const $itemNow=$list.querySelector(`[data-idx="${super.playlist.idxNow}"]`);
+                    if($itemNow){
+                        const offset=$itemNow.offsetLeft-$itemNow.clientWidth*2;
+                        $list && $list.scrollTo({left: offset, behavior: 'smooth'});
+                        $itemNow.classList.add("now");
+                    }
+                }
+            })
         }
     }
 

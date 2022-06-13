@@ -283,15 +283,31 @@ body{
     overflow-x:scroll;
     overflow-y:visible;
 }
+.collection .list.videos{
+    scroll-snap-type: x mandatory;
+    /* scroll-snap-type: x proximity; */
+    
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+.collection .list.videos .item{
+    scroll-snap-align: start;
+    /* scroll-padding-left:1rem; */
+}
+.collection .list.videos .item.now{
+    border:1px solid var(--bs-primary);
+}
 .collection .list.videos.cover{
     flex: auto;
     transition-property: max-width;
     transition-duration: .4s;
     max-width:0px;
     overflow-x:hidden;
+    padding-left: 0px;
 }
 .collection .list.videos.cover.show{
-    max-width:100vw;
+    max-width:100%;
     overflow-x:scroll;
 }
 
