@@ -26,25 +26,38 @@
 .player .timerControl .sectionPlay .accordion-body .listSections .input-group label{
     flex: 0 1 3rem;
 }
+/* 时间选择器 */
+/* 
 .player .timerControl .timerSetting .accordion-body input.timepicker{
     border-radius: .3rem;
     font-size: 2rem;
     text-align: center;
     flex: 1 1 15rem;
+} 
+*/
+.player .timerControl .timerSetting .accordion-body .input-group{
+    border: 1px solid #ced4da;
+    /* padding-top:1rem; */
 }
-/* 时间选择器 */
+.player .timerControl .timerSetting .accordion-body .input-group blank{
+    flex:0 0 100%;
+    /* height:1rem; */
+}
 .player .timerControl .timerSetting .accordion-body timepicker{
     display:flex;
     justify-content: center;
     flex-wrap: nowrap;
-    --font-size:1.5rem;
+    --font-size:1rem;
     --line-height-number:1.2;
     --height-number:calc(var(--line-height-number) * var(--font-size));
     font-size: var(--font-size);
-    height:calc( var(--font-size) * 3);
-
-    flex:auto;
+    height:calc( var(--font-size) * 5.5);
+    height: calc(2rem + var(--font-size) * 5.5);
+    padding: 1rem 0rem;
+    flex:1 1 calc(var(--height-number) * 10);
+    flex:1 1 100%;
 }
+
 .player .timerControl .timerSetting .accordion-body timepicker picker{
     display: flex;
     justify-content: center;
@@ -84,7 +97,7 @@
 .player .timerControl .timerSetting .accordion-body timepicker ul::before,
 .player .timerControl .timerSetting .accordion-body timepicker ul::after{
     content:"";
-    min-height: var(--height-number);
+    min-height: calc( var(--height-number) * 2);
 }
 /* 隐藏滚动条 */
 .player .timerControl .timerSetting .accordion-body timepicker ul::-webkit-scrollbar { 
@@ -95,8 +108,18 @@
     padding: 0px;
     line-height: var(--line-height-number); /* 1.2倍行距 */
     flex-basis: var(--height-number); /* 1.2倍行距 */
+    width: 100%;
+    text-align: right;
+    padding-right: calc(0.5 * var(--height-number));
 }
-
+.player .timerControl .timerSetting .accordion-body .input-group-text{
+    flex:1;
+    /* margin-top:1rem; */
+    background-color: transparent;
+}
+.player .timerControl .timerSetting .accordion-body button{
+    flex:1;
+}
 .accordion-header button .badge{
     margin-right: 1rem;
     margin-left: auto;

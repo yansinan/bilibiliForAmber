@@ -1,9 +1,10 @@
 {% macro TimerPicker() %}
+    <blank></blank>
     <timepicker class="" style="">
         <picker class="hours">
             <ul>
                 {%for i in range(0, 23)%}
-                <li onclick="eTimerPickerChange('hours',{{i}})" idx="{{i}}">{{i}}</li>
+                <li idx="{{i}}">{{i}}</li>
                 {%endfor%}
             </ul>
             {# <label>小时</label> #}
@@ -11,7 +12,7 @@
         <picker class="minutes">
             <ul>
                 {%for i in range(0, 59)%}
-                <li onclick="eTimerPickerChange('minutes',{{i}})" idx="{{i}}">{{i}}</li>
+                <li idx="{{i}}">{{i}}</li>
                 {%endfor%}
             </ul>
             {# <label>分钟</label> #}
@@ -20,10 +21,11 @@
         <picker class="seconds">
             <ul>
                 {%for i in range(0, 59)%}
-                <li onclick="eTimerPickerChange('seconds',{{i}})" idx="{{i}}">{{i}}</li>
+                <li idx="{{i}}">{{i}}</li>
                 {%endfor%}
             </ul>
             {# <label>秒</label> #}
         </picker>
     </timepicker>
+    <blank></blank>
 {% endmacro %}

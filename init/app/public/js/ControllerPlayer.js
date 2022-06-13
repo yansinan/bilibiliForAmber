@@ -432,8 +432,8 @@ export class ControllerPlayerInfo extends ControllerPlayerVideojs{
     }
 }
 export class ControllerPlayerUI extends ControllerPlayerInfo{
-    get $bnRestNow(){return window.$bnRestNow;}
-    get $bnReadyToPlay(){return window.$bnReadyToPlay;}
+    get $bnRestNow(){return this.$container.querySelector(`.timerSetting .restNow button`);}
+    get $bnReadyToPlay(){return this.$container.querySelector(`.timerSetting .readyToPlay button`);}
     get userActived(){return this.__userActived}
     set userActived(v){
         // 第一次激活
@@ -539,16 +539,59 @@ export class ControllerPlayerUI extends ControllerPlayerInfo{
             document.ws && document.ws.command('setControllerExtraPlay',[e.target.checked]);
         })
         // 计时器功能
-        const $bnRestNow=that.$bnRestNow;
-        const $bnReadyToPlay=that.$bnReadyToPlay;
+        let $bnRestNow=that.$bnRestNow;
+        let $bnReadyToPlay=that.$bnReadyToPlay;
+        // if($bnRestNow)$bnRestNow.addEventListener("click",(e)=>{
+        //     let time=e.target.parentElement.querySelector("input").value;
+        //     let timeMilliseconds=toMilliseconds(time);
+        //     that.__command("restNow",[timeMilliseconds]);
+        // })
+        // if($bnReadyToPlay)$bnReadyToPlay.addEventListener("click",(e)=>{
+        //     let time=e.target.parentElement.querySelector("input").value;
+        //     let timeMilliseconds=toMilliseconds(time);
+        //     that.__command("readyToPlay",[timeMilliseconds]);
+        // })
+
+        // 读取timerPicker当前数值
+        function getStrTimerPicker(strClassGroup){
+            // 新的timerPicker
+            const $ulHours = that.$container.querySelector(`.timerSetting ${strClassGroup} timePicker picker.hours ul`);
+            const $ulMinutes=that.$container.querySelector(`.timerSetting ${strClassGroup} timePicker picker.minutes ul`);
+            const $ulSeconds=that.$container.querySelector(`.timerSetting ${strClassGroup} timePicker picker.seconds ul`);
+            function getIdxNow($tar){
+                let n=false;
+                [].slice.call($tar.children).forEach(($n, idx)=>{
+                    const yLi=$n.getBoundingClientRect().top+($n.getBoundingClientRect().height/2);
+                    const yUl=$tar.getBoundingClientRect().top+($tar.getBoundingClientRect().height/2);
+                    if (Math.abs(yLi - yUl) < 10) {
+                        // 此刻的ele元素就是当前定位的元素
+                        // ... 你可以对ele做你想做的事情
+                        n=idx;
+                        return idx;
+                    } else {
+                        // 此刻的ele元素不是当前定位的元素
+                    }
+                });
+                if(n===false)debugger
+                return n;
+            }
+            let hours=getIdxNow($ulHours);
+            let minutes=getIdxNow($ulMinutes);
+            let seconds=getIdxNow($ulSeconds);
+            return `${hours}:${minutes}:${seconds}`;
+        }
+        // $bnRestNow=that.$container.querySelector(`.timerSetting .restNow button`);
         if($bnRestNow)$bnRestNow.addEventListener("click",(e)=>{
-            let time=e.target.parentElement.querySelector("input").value;
+            let time=getStrTimerPicker(".restNow");
             let timeMilliseconds=toMilliseconds(time);
+            console.log(`$bnResetNow计算timerPicker`,time,timeMilliseconds,"即将上传服务器")
             that.__command("restNow",[timeMilliseconds]);
         })
+        // $bnReadyToPlay=that.$container.querySelector(`.timerSetting .readyToPlay button`);
         if($bnReadyToPlay)$bnReadyToPlay.addEventListener("click",(e)=>{
-            let time=e.target.parentElement.querySelector("input").value;
+            let time=getStrTimerPicker(".readyToPlay");
             let timeMilliseconds=toMilliseconds(time);
+            console.log(`$bnResetNow计算timerPicker`,time,timeMilliseconds,"即将上传服务器")
             that.__command("readyToPlay",[timeMilliseconds]);
         })
     }
@@ -575,27 +618,29 @@ export class ControllerPlayerUI extends ControllerPlayerInfo{
     // 同步计时器设置
     syncTimerControl(objPlayControl){
         const that=this;
-        const $inputTimeResting=that.$bnRestNow.parentElement.querySelector("input");
-        const $inputTimePlay=that.$bnReadyToPlay.parentElement.querySelector("input");
+        // const $inputTimeResting=that.$bnRestNow.parentElement.querySelector("input");
+        // const $inputTimePlay=that.$bnReadyToPlay.parentElement.querySelector("input");
 
-        if($inputTimePlay)$inputTimePlay.value=getObjDuration(objPlayControl.timePlay).time;
-        if($inputTimeResting)$inputTimeResting.value=getObjDuration(objPlayControl.timeResting).time;
-
+        // if($inputTimePlay)$inputTimePlay.value=getObjDuration(objPlayControl.timePlay).time;
+        // if($inputTimeResting)$inputTimeResting.value=getObjDuration(objPlayControl.timeResting).time;
+        // timePicker组件
         function updateTimerPicker(strClassGroup,objDuration){
             // 新的timerPicker
             const $ulHours = that.$container.querySelector(`.timerSetting ${strClassGroup} timePicker picker.hours ul`);
             const $ulMinutes=that.$container.querySelector(`.timerSetting ${strClassGroup} timePicker picker.minutes ul`);
             const $ulSeconds=that.$container.querySelector(`.timerSetting ${strClassGroup} timePicker picker.seconds ul`);
             function scroll($tar,value){
-                let offset=$tar.querySelector(`[idx='${value}']`).offsetTop-20;
+                const $liNow=$tar.querySelector(`[idx='${value}']`);
+                // let offset=$liNow.offsetTop-($liNow.clientHeight*3);
+                let offset=$liNow.getBoundingClientRect().top-$tar.getBoundingClientRect().top-($liNow.clientHeight*1.5);
                 $tar.scrollTo({top:offset,type:"smooth"});
             }
             scroll($ulSeconds,objDuration.secondsRound);
             scroll($ulMinutes,objDuration.minutesRound);
             scroll($ulHours,objDuration.hoursRound);
         }
-        updateTimerPicker(".restNow",getObjDuration(objPlayControl.timePlay));
-        updateTimerPicker(".readyToPlay",getObjDuration(objPlayControl.timeResting));
+        updateTimerPicker(".restNow",getObjDuration(objPlayControl.timeResting));
+        updateTimerPicker(".readyToPlay",getObjDuration(objPlayControl.timePlay));
     }
     // 同步显示服务器播放模式
     syncPlayControl(objPlayControl){
