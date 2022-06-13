@@ -225,6 +225,16 @@ body{
 .playlist {
 
 }
+.playlist .offcanvas-body .list.videos{
+    scroll-snap-type: y mandatory;
+    max-height: calc(100% - 1rem);
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+.playlist .offcanvas-body .list.videos .item{
+    scroll-snap-align: start;
+    scroll-padding-top:1rem;
+}
 .playlist .offcanvas-body .list.videos .item.now{
     border:1px solid var(--bs-primary);
 }

@@ -179,6 +179,12 @@ export class WSMediaCenter extends WSPlayerClient{
             // 控制显示offcanvas
             const bOffcanvasPlaylist=bootstrap.Offcanvas.getOrCreateInstance(window.$playlist)
             bOffcanvasPlaylist.show();
+            // 移动到当前
+            const $playlistUL=window.$playlist.querySelector(".list");
+            const $itemNow=$playlistUL.querySelector(`[data-idx="${super.playlist.idxNow}"]`);
+            const distanceTop=$itemNow.offsetTop-20;
+            $playlistUL && $playlistUL.scrollTo({top: distanceTop, behavior: 'smooth'});
+            // 稍后自动关闭
             setTimeout(()=>{
                 bOffcanvasPlaylist.hide();
             },1500)
