@@ -22,4 +22,5 @@ document.eClickPlayCollection=function(bvid){
 document.eClickVideo = function(href){
     // {# 播放器跳转 #}
     // window.location=href;
+    document.ws && document.ws.command("getCollection",[bvid]);
 }

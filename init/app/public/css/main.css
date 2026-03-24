@@ -64,7 +64,6 @@ body{
     max-width: calc(100% - var(--bs-gutter-x));
     transition-property: opacity;
     transition-duration: 1s;
-    /* display:none; */
 }
 .player.loadeddata .videoInfo{
     opacity: 1;
@@ -75,6 +74,7 @@ body{
 .player .videoInfo .poster{
     width:100%;
     object-fit: cover;
+    display:none;
 }
 .player .videoInfo .title{
     width:100%;

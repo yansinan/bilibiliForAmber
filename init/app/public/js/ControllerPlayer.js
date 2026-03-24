@@ -674,8 +674,8 @@ export class ControllerPlayerUI extends ControllerPlayerInfo{
                 $isExtraPlay.innerText="开启";
                 if(objPlayControl.isExtraPlaying){
                     $isExtraPlay.innerText="正在超时播放";
-                    $isExtraPlay.classList.remove("btn-secondary","btn-warning","btn-danger");
-                    $isExtraPlay.classList.add("btn-success");
+                    $isExtraPlay.classList.remove("btn-secondary","btn-success","btn-danger");
+                    $isExtraPlay.classList.add("btn-warning");
                 }else{
                     if(objPlayControl.isExtraEnded) {
                         $isExtraPlay.innerText="超时播放已结束";
@@ -683,8 +683,8 @@ export class ControllerPlayerUI extends ControllerPlayerInfo{
                         $isExtraPlay.classList.add("btn-danger");
                     }else {
                         $isExtraPlay.innerText="正在计时播放";
-                        $isExtraPlay.classList.remove("btn-secondary","btn-success","btn-danger");
-                        $isExtraPlay.classList.add("btn-warning");
+                        $isExtraPlay.classList.remove("btn-secondary","btn-warning","btn-danger");
+                        $isExtraPlay.classList.add("btn-success");
                     }
                 }
             }

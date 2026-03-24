@@ -19,10 +19,10 @@ class HomeController extends Controller {
       }
     }
     // 获取视频信息
-    let objVideo=await this.service.bilibili.video(bvid);
+    // let objVideo=await this.service.bilibili.video(bvid);
     // pageData.player.first_frame=""+pageData.objVideo.curData.cover;
 
-    pageData.objCollection=new ObjCollection(objVideo);
+    // pageData.objCollection=new ObjCollection(objVideo);
 
     // objVideo.listData.pages[]={
     //     part:标题
@@ -30,6 +30,10 @@ class HomeController extends Controller {
     //     cid:
     //     page:1
     // }
+    
+    // 读取收藏的专辑
+    pageData.listFavorites=await this.service.favorites.getFavorites("amber");
+
     // 模板路径  //process.cwd() + 
     //console.log(process.cwd());///home/node/init
     // 渲染
