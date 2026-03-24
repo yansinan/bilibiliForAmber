@@ -17,3 +17,4 @@ init/*.swp
 
 # 忽略下载文件
 init/app/public/videos
+frpc.log
